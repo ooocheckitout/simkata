@@ -11,8 +11,8 @@ const { runsOnCurrentWheel, bestOnCurrentWheel } = useRuns()
 const { enable: enableFfb } = useFfb()
 const selected = shallowRef(DRILLS[0])
 
-function start() {
-  enableFfb()
+async function start() {
+  await enableFfb()
   router.push(`/drills/${selected.value.id}`)
 }
 
