@@ -4,10 +4,17 @@ import { useRouter } from 'vue-router'
 import { DRILLS } from '../components/drills/index.ts'
 import Leaderboard from '../components/Leaderboard.vue'
 import { toSeconds, useRuns } from '../composables/useRuns.ts'
+import { useFfb } from '../composables/useFfb.ts'
 
 const router = useRouter()
 const { runsOnCurrentWheel, bestOnCurrentWheel } = useRuns()
+const { enable: enableFfb } = useFfb()
 const selected = shallowRef(DRILLS[0])
+
+function start() {
+  enableFfb()
+  router.push(`/drills/${selected.value.id}`)
+}
 
 function bestLabel(drillId: string) {
   const best = bestOnCurrentWheel(drillId)
@@ -62,7 +69,7 @@ function bestLabel(drillId: string) {
         <button
           type="button"
           class="flex min-h-12 shrink-0 cursor-pointer items-center gap-2 rounded-[10px] bg-accent px-6 font-medium text-[#1A0E05] hover:bg-[#FF8F3D]"
-          @click="router.push(`/drills/${selected.id}`)"
+          @click="start"
         >
           <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5v11l9-5.5z" fill="currentColor" /></svg>
           Start

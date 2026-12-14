@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
 import type { Drill } from './index.ts'
 import {
   COUNTDOWN_MS,
@@ -13,6 +13,7 @@ import {
 } from '../../composables/useDrill.ts'
 import { useWheel } from '../../composables/useWheel.ts'
 import { toSeconds, useRuns } from '../../composables/useRuns.ts'
+import { useFfb } from '../../composables/useFfb.ts'
 
 const props = defineProps<{ drill: Drill }>()
 
@@ -20,6 +21,10 @@ const { wheel, frameTime } = useWheel()
 const { runsOnCurrentWheel } = useRuns()
 const { attempt, isNewBest, reset } = useDrill(props.drill)
 
+const { vibrate } = useFfb()
+
+const BUZZ_MS = 80
+const FINISH_BUZZ_MS = BUZZ_MS * 3
 const LOCK_ZONE_WIDTH_PERCENT = (1 - LOCK_THRESHOLD) * 50
 
 const recentRuns = computed(() => runsOnCurrentWheel(props.drill.id).slice(-10))
@@ -40,6 +45,17 @@ const eyebrow = computed(() => {
     case 'result': return isNewBest.value ? 'NEW BEST' : 'FINISHED'
   }
 })
+
+watch([() => attempt.value.phase, countdownDigit], ([phase]) => {
+  if (phase === 'countdown') vibrate(BUZZ_MS)
+})
+
+watch(
+  () => attempt.value.phase,
+  (phase) => {
+    if (phase === 'result') vibrate(FINISH_BUZZ_MS)
+  },
+)
 
 const clockTime = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
 
