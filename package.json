@@ -1,5 +1,5 @@
 {
-  "name": "vite-vue-tailwind-template",
+  "name": "simkata",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -10,8 +10,10 @@
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",
+    "firebase": "^13.5.0",
     "tailwindcss": "^4.3.5",
-    "vue": "^3.5.47"
+    "vue": "^3.5.47",
+    "vue-router": "^5.7.1"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

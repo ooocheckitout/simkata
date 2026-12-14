@@ -1,0 +1,51 @@
+<script setup lang="ts">
+import { onUnmounted, ref } from 'vue'
+import { collection, limit, onSnapshot, orderBy, query } from 'firebase/firestore'
+import { db, toSeconds, type LeaderboardEntry } from '../composables/useRuns.ts'
+import { useAuth } from '../composables/useAuth.ts'
+
+const props = defineProps<{ drill: string }>()
+
+const { user } = useAuth()
+const rows = ref<(LeaderboardEntry & { uid: string })[] | null>(null)
+
+const fastestFifty = query(collection(db, 'leaderboards', props.drill, 'entries'), orderBy('ms'), limit(50))
+const stopListening = onSnapshot(
+  fastestFifty,
+  (snapshot) => (rows.value = snapshot.docs.map((entryDoc) => ({ uid: entryDoc.id, ...(entryDoc.data() as LeaderboardEntry) }))),
+  console.error,
+)
+onUnmounted(stopListening)
+
+const isMe = (uid: string) => uid === user.value?.uid
+</script>
+
+<template>
+  <div class="overflow-hidden rounded-xl border border-line bg-panel" role="region" aria-label="Leaderboard">
+    <div class="grid grid-cols-[48px_1fr_110px] gap-4 border-b border-line px-6 py-3 font-mono text-xs tracking-[0.08em] text-muted sm:grid-cols-[48px_1fr_140px_110px]">
+      <span>RANK</span>
+      <span>DRIVER</span>
+      <span class="hidden sm:inline">WHEEL</span>
+      <span class="text-right">TIME</span>
+    </div>
+    <p v-if="!rows" class="px-6 py-5 text-muted">Loading…</p>
+    <p v-else-if="!rows.length" class="px-6 py-5 text-soft">No times yet. Set the first one.</p>
+    <ol v-else class="max-h-[560px] overflow-y-auto">
+      <li
+        v-for="(row, rank) in rows"
+        :key="row.uid"
+        class="grid grid-cols-[48px_1fr_110px] items-center gap-4 px-6 py-3.5 not-last:border-b not-last:border-[#23272D] sm:grid-cols-[48px_1fr_140px_110px]"
+        :class="isMe(row.uid) ? 'bg-accent/10' : ''"
+      >
+        <span class="font-mono" :class="rank < 3 ? 'text-accent' : 'text-muted'">{{ rank + 1 }}</span>
+        <span class="flex min-w-0 items-center gap-3">
+          <img v-if="row.photo" :src="row.photo" alt="" referrerpolicy="no-referrer" class="size-8 shrink-0 rounded-lg" />
+          <span v-else class="size-8 shrink-0 rounded-lg bg-line"></span>
+          <span class="truncate" :class="isMe(row.uid) ? 'text-accent' : ''">{{ row.name }}</span>
+        </span>
+        <span class="hidden truncate text-[13px] text-muted sm:inline">{{ row.wheel }}</span>
+        <span class="text-right font-mono">{{ toSeconds(row.ms) }} s</span>
+      </li>
+    </ol>
+  </div>
+</template>

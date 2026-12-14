@@ -1,0 +1,29 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isPlausibleDurationMs(ms) {
+      return ms is int && ms > 0 && ms < 3600000;
+    }
+
+    function isSignedInAs(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    match /runs/{runId} {
+      allow read: if isSignedInAs(resource.data.uid);
+      allow create: if isSignedInAs(request.resource.data.uid)
+        && isPlausibleDurationMs(request.resource.data.ms);
+    }
+
+    match /leaderboards/{drill}/entries/{uid} {
+      function isFirstOrFasterTime() {
+        return resource == null || request.resource.data.ms < resource.data.ms;
+      }
+
+      allow read: if true;
+      allow create, update: if isSignedInAs(uid)
+        && isPlausibleDurationMs(request.resource.data.ms)
+        && isFirstOrFasterTime();
+    }
+  }
+}
