@@ -1,7 +1,7 @@
 import { ref, watch } from 'vue'
 import { useAuth } from './useAuth.ts'
 import { useWheel } from './useWheel.ts'
-import { useRuns } from './useRuns.ts'
+import { useRuns, type Trace } from './useRuns.ts'
 
 export const LOCK_THRESHOLD = 0.97
 export const HOLD_BEFORE_COUNTDOWN_MS = 500
@@ -60,6 +60,7 @@ export function useDrill(drill: { id: string; passes: number }) {
 
   const attempt = ref<Attempt>(FRESH_ATTEMPT)
   const isNewBest = ref(false)
+  let trace: Trace = { t: [], x: [] }
 
   function reset() {
     attempt.value = FRESH_ATTEMPT
@@ -71,9 +72,14 @@ export function useDrill(drill: { id: string; passes: number }) {
   watch(frameTime, (now) => {
     if (!wheel.value || !user.value) return
     const next = advanceAttempt(attempt.value, drill.passes, lockSideOf(wheel.value.steering), now)
+    if (next.phase === 'running' && attempt.value.phase !== 'running') trace = { t: [], x: [] }
+    if (next.phase === 'running' || attempt.value.phase === 'running') {
+      trace.t.push(Math.round(now - next.startedAt))
+      trace.x.push(Math.round(wheel.value.steering * 32767))
+    }
     if (attempt.value.phase === 'running' && next.phase === 'result') {
       const previousBest = bestOnCurrentWheel(drill.id)
-      const savedMs = saveRun(drill.id, next.splits)
+      const savedMs = saveRun(drill.id, next.splits, trace)
       isNewBest.value = previousBest === undefined || savedMs < previousBest
     }
     attempt.value = next

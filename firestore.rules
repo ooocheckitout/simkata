@@ -15,6 +15,12 @@ service cloud.firestore {
         && isPlausibleDurationMs(request.resource.data.ms);
     }
 
+    match /traces/{runId} {
+      allow read: if isSignedInAs(resource.data.uid);
+      allow create: if isSignedInAs(request.resource.data.uid)
+        && existsAfter(/databases/$(database)/documents/runs/$(runId));
+    }
+
     match /leaderboards/{drill}/entries/{uid} {
       function isFirstOrFasterTime() {
         return resource == null || request.resource.data.ms < resource.data.ms;

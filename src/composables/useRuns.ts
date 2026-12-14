@@ -1,8 +1,13 @@
 import { ref, watch } from 'vue'
-import { addDoc, collection, doc, onSnapshot, query, setDoc, where } from 'firebase/firestore'
+import { collection, doc, onSnapshot, query, setDoc, where, writeBatch } from 'firebase/firestore'
 import { db } from '../firebase.ts'
 import { useAuth } from './useAuth.ts'
 import { useWheel } from './useWheel.ts'
+
+// Raw steering samples for offline analysis: t = ms since run start, x = steering * 32767 (Gamepad API, one per frame).
+export type Trace = { t: number[]; x: number[] }
+// ponytail: traces longer than this are dropped to stay under Firestore's 1 MiB doc limit, chunk them if long runs matter
+const MAX_TRACE_SAMPLES = 20000
 
 type Run = { uid: string; drill: string; wheel: string; ms: number; splits: number[]; at: string }
 export type LeaderboardEntry = { name: string; photo: string | null; ms: number; wheel: string; at: string }
@@ -33,7 +38,7 @@ function bestOnCurrentWheel(drill: string) {
   return times.length ? Math.min(...times) : undefined
 }
 
-function saveRun(drill: string, splits: number[]) {
+function saveRun(drill: string, splits: number[], trace: Trace) {
   const driver = user.value!
   const currentWheel = wheel.value!
   const run: Run = {
@@ -46,7 +51,10 @@ function saveRun(drill: string, splits: number[]) {
   }
   const bestOnAnyWheel = Math.min(...myRuns.value.filter((saved) => saved.drill === drill).map((saved) => saved.ms))
 
-  addDoc(collection(db, 'runs'), run).catch(console.error)
+  const runRef = doc(collection(db, 'runs'))
+  const batch = writeBatch(db).set(runRef, run)
+  if (trace.t.length <= MAX_TRACE_SAMPLES) batch.set(doc(db, 'traces', runRef.id), { uid: run.uid, ...trace })
+  batch.commit().catch(console.error)
 
   if (run.ms < bestOnAnyWheel) {
     const entry: LeaderboardEntry = { name: driver.displayName ?? 'Anonymous', photo: driver.photoURL, ms: run.ms, wheel: currentWheel.name, at: run.at }
