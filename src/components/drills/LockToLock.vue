@@ -24,7 +24,6 @@ const { attempt, isNewBest, reset } = useDrill(props.drill)
 const { vibrate } = useFfb()
 
 const BUZZ_MS = 80
-const FINISH_BUZZ_MS = BUZZ_MS * 3
 const LOCK_ZONE_WIDTH_PERCENT = (1 - LOCK_THRESHOLD) * 50
 
 const recentRuns = computed(() => runsOnCurrentWheel(props.drill.id).slice(-10))
@@ -46,14 +45,10 @@ const eyebrow = computed(() => {
   }
 })
 
-watch([() => attempt.value.phase, countdownDigit], ([phase]) => {
-  if (phase === 'countdown') vibrate(BUZZ_MS)
-})
-
 watch(
   () => attempt.value.phase,
   (phase) => {
-    if (phase === 'result') vibrate(FINISH_BUZZ_MS)
+    if (phase === 'running') vibrate(BUZZ_MS)
   },
 )
 
