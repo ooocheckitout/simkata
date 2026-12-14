@@ -1,17 +1,16 @@
 import { ref, watch } from 'vue'
-import { addDoc, collection, doc, getFirestore, onSnapshot, query, setDoc, where } from 'firebase/firestore'
-import { app } from '../firebaseConfig.ts'
-import { useWheel } from './useWheel.ts'
+import { addDoc, collection, doc, onSnapshot, query, setDoc, where } from 'firebase/firestore'
+import { db } from '../firebase.ts'
 import { useAuth } from './useAuth.ts'
+import { useWheel } from './useWheel.ts'
 
-export type Run = { uid: string; drill: string; wheel: string; ms: number; splits: number[]; at: string }
+type Run = { uid: string; drill: string; wheel: string; ms: number; splits: number[]; at: string }
 export type LeaderboardEntry = { name: string; photo: string | null; ms: number; wheel: string; at: string }
-
-export const db = getFirestore(app)
 
 export const toSeconds = (ms: number) => (ms / 1000).toFixed(3)
 
 const { user } = useAuth()
+const { wheel } = useWheel()
 const myRuns = ref<Run[]>([])
 let stopListeningToMyRuns = () => {}
 
@@ -25,31 +24,38 @@ watch(user, (signedInUser) => {
   }, console.error)
 }, { immediate: true })
 
+function runsOnCurrentWheel(drill: string) {
+  return myRuns.value.filter((run) => run.drill === drill && run.wheel === wheel.value?.key)
+}
+
+function bestOnCurrentWheel(drill: string) {
+  const times = runsOnCurrentWheel(drill).map((run) => run.ms)
+  return times.length ? Math.min(...times) : undefined
+}
+
+function saveRun(drill: string, splits: number[]) {
+  const driver = user.value!
+  const currentWheel = wheel.value!
+  const run: Run = {
+    uid: driver.uid,
+    drill,
+    wheel: currentWheel.key,
+    ms: Math.round(splits.reduce((sum, split) => sum + split, 0)),
+    splits: splits.map(Math.round),
+    at: new Date().toISOString(),
+  }
+  const bestOnAnyWheel = Math.min(...myRuns.value.filter((saved) => saved.drill === drill).map((saved) => saved.ms))
+
+  addDoc(collection(db, 'runs'), run).catch(console.error)
+
+  if (run.ms < bestOnAnyWheel) {
+    const entry: LeaderboardEntry = { name: driver.displayName ?? 'Anonymous', photo: driver.photoURL, ms: run.ms, wheel: currentWheel.name, at: run.at }
+    setDoc(doc(db, 'leaderboards', drill, 'entries', driver.uid), entry).catch(console.error)
+  }
+
+  return run.ms
+}
+
 export function useRuns() {
-  const { wheel } = useWheel()
-
-  const runsOnCurrentWheel = (drill: string) =>
-    myRuns.value.filter((run) => run.drill === drill && run.wheel === wheel.value?.key)
-
-  function bestOnCurrentWheel(drill: string) {
-    const times = runsOnCurrentWheel(drill).map((run) => run.ms)
-    return times.length ? Math.min(...times) : undefined
-  }
-
-  function saveRun(run: Run) {
-    const driver = user.value!
-    const bestOnAnyWheel = Math.min(...myRuns.value.filter((saved) => saved.drill === run.drill).map((saved) => saved.ms))
-    addDoc(collection(db, 'runs'), run).catch(console.error)
-    if (run.ms >= bestOnAnyWheel) return
-    const entry: LeaderboardEntry = {
-      name: driver.displayName ?? 'Anonymous',
-      photo: driver.photoURL,
-      ms: run.ms,
-      wheel: wheel.value?.preset.name ?? run.wheel,
-      at: run.at,
-    }
-    setDoc(doc(db, 'leaderboards', run.drill, 'entries', driver.uid), entry).catch(console.error)
-  }
-
   return { runsOnCurrentWheel, bestOnCurrentWheel, saveRun }
 }

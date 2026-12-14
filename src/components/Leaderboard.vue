@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { onUnmounted, ref } from 'vue'
 import { collection, limit, onSnapshot, orderBy, query } from 'firebase/firestore'
-import { db, toSeconds, type LeaderboardEntry } from '../composables/useRuns.ts'
+import { db } from '../firebase.ts'
+import { toSeconds, type LeaderboardEntry } from '../composables/useRuns.ts'
 import { useAuth } from '../composables/useAuth.ts'
 
 const props = defineProps<{ drill: string }>()
 
 const { user } = useAuth()
+
 const rows = ref<(LeaderboardEntry & { uid: string })[] | null>(null)
 
 const fastestFifty = query(collection(db, 'leaderboards', props.drill, 'entries'), orderBy('ms'), limit(50))

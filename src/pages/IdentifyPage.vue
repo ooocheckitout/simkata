@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { ref } from 'vue'
-import { connectedPads, presetForKey, useWheel, vendorProductKey } from '../composables/useWheel.ts'
+import { ref, watch } from 'vue'
+import { connectedPads, supportedWheelFor, useWheel, vendorProductKey } from '../composables/useWheel.ts'
 
 function readPad(pad: Gamepad) {
   const key = vendorProductKey(pad.id)
@@ -8,14 +8,15 @@ function readPad(pad: Gamepad) {
     index: pad.index,
     id: pad.id,
     key,
-    supportedAs: presetForKey(key)?.name,
+    supportedAs: supportedWheelFor(key)?.name,
     axes: [...pad.axes],
     buttons: pad.buttons.map((button) => ({ pressed: button.pressed, value: button.value })),
   }
 }
 
+const { frameTime } = useWheel()
 const pads = ref<ReturnType<typeof readPad>[]>([])
-useWheel(() => (pads.value = connectedPads().map(readPad)))
+watch(frameTime, () => (pads.value = connectedPads().map(readPad)))
 
 const axisPercent = (axis: number) => Math.min(Math.max((axis + 1) * 50, 0), 100)
 </script>

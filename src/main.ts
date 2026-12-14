@@ -5,20 +5,14 @@ import App from './App.vue'
 import HomePage from './pages/HomePage.vue'
 import DrillPage from './pages/DrillPage.vue'
 import IdentifyPage from './pages/IdentifyPage.vue'
-import { drillById } from './components/drills/index.ts'
+import { DRILLS } from './components/drills/index.ts'
 
 const router = createRouter({
   history: createWebHistory(),
   routes: [
     { path: '/', component: HomePage },
-    {
-      path: '/drills/:id',
-      component: DrillPage,
-      props: true,
-      beforeEnter: (to) => drillById(String(to.params.id)) !== undefined || '/',
-    },
+    ...DRILLS.map((drill) => ({ path: `/drills/${drill.id}`, component: DrillPage, props: { drill } })),
     { path: '/identify', component: IdentifyPage },
-    { path: '/drills/lock-to-lock-5', redirect: '/drills/lock-to-lock' },
     { path: '/:rest(.*)*', redirect: '/' },
   ],
 })

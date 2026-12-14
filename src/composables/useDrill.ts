@@ -1,47 +1,22 @@
-import { computed, ref } from 'vue'
+import { ref, watch } from 'vue'
+import { useAuth } from './useAuth.ts'
 import { useWheel } from './useWheel.ts'
 import { useRuns } from './useRuns.ts'
-import { useAuth } from './useAuth.ts'
 
 export const LOCK_THRESHOLD = 0.97
-export const HOLD_TO_ARM_MS = 500
+export const HOLD_BEFORE_COUNTDOWN_MS = 500
 export const COUNTDOWN_MS = 3000
-export const LOCK_ZONE_WIDTH_PERCENT = (1 - LOCK_THRESHOLD) * 50
 
-export interface DrillDefinition {
-  id: string
-  name: string
-  passes: number
-}
-
-export type DrillPhase = 'ready' | 'countdown' | 'running' | 'result'
 export type LockSide = -1 | 0 | 1
 
-export interface DrillState {
-  passes: number
-  phase: DrillPhase
-  heldSide: LockSide
-  heldSince: number
-  startSide: LockSide
-  phaseStartedAt: number
-  targetSide: LockSide
-  lastLockAt: number
+interface Attempt {
+  phase: 'ready' | 'countdown' | 'running' | 'result'
+  startLock: LockSide
+  startedAt: number
   splits: number[]
-  totalMs: number
 }
 
-export const freshDrill = (passes: number): DrillState => ({
-  passes,
-  phase: 'ready',
-  heldSide: 0,
-  heldSince: 0,
-  startSide: 0,
-  phaseStartedAt: 0,
-  targetSide: 0,
-  lastLockAt: 0,
-  splits: [],
-  totalMs: 0,
-})
+const FRESH_ATTEMPT: Attempt = { phase: 'ready', startLock: 0, startedAt: 0, splits: [] }
 
 export function lockSideOf(steering: number): LockSide {
   if (steering <= -LOCK_THRESHOLD) return -1
@@ -49,82 +24,60 @@ export function lockSideOf(steering: number): LockSide {
   return 0
 }
 
-export const steeringToBarPercent = (steering: number) => 50 + Math.max(-1, Math.min(1, steering)) * 50
+export const sumOf = (splits: number[]) => splits.reduce((sum, split) => sum + split, 0)
 
-const oppositeSide = (side: LockSide) => -side as LockSide
+export const targetLockOf = (attempt: Attempt) =>
+  (attempt.splits.length % 2 === 0 ? -attempt.startLock : attempt.startLock) as LockSide
 
-export function advanceDrill(drill: DrillState, steering: number, now: number): DrillState {
-  const side = lockSideOf(steering)
-
-  switch (drill.phase) {
-    case 'result':
-      return drill
-
-    case 'ready': {
-      if (side === 0) return drill.heldSide === 0 ? drill : { ...drill, heldSide: 0 }
-      if (side !== drill.heldSide) return { ...drill, heldSide: side, heldSince: now }
-      const heldLongEnough = now - drill.heldSince >= HOLD_TO_ARM_MS
-      if (!heldLongEnough) return drill
-      return { ...drill, phase: 'countdown', startSide: side, phaseStartedAt: now, heldSide: 0 }
-    }
-
+function advanceAttempt(attempt: Attempt, passes: number, lock: LockSide, now: number): Attempt {
+  switch (attempt.phase) {
+    case 'ready':
     case 'countdown': {
-      if (side !== drill.startSide) return freshDrill(drill.passes)
-      const countdownOver = now - drill.phaseStartedAt >= COUNTDOWN_MS
-      if (!countdownOver) return drill
-      return { ...drill, phase: 'running', phaseStartedAt: now, lastLockAt: now, targetSide: oppositeSide(drill.startSide), splits: [] }
+      if (lock !== attempt.startLock) return { phase: 'ready', startLock: lock, startedAt: now, splits: [] }
+      if (lock === 0) return attempt
+      const heldMs = now - attempt.startedAt
+      if (heldMs >= HOLD_BEFORE_COUNTDOWN_MS + COUNTDOWN_MS) return { phase: 'running', startLock: lock, startedAt: now, splits: [] }
+      if (heldMs >= HOLD_BEFORE_COUNTDOWN_MS) return { ...attempt, phase: 'countdown' }
+      return attempt
     }
 
     case 'running': {
-      if (side !== drill.targetSide) return drill
-      const splits = [...drill.splits, now - drill.lastLockAt]
-      if (splits.length === drill.passes) return { ...drill, phase: 'result', splits, totalMs: now - drill.phaseStartedAt }
-      return { ...drill, splits, targetSide: oppositeSide(drill.targetSide), lastLockAt: now }
+      if (lock !== targetLockOf(attempt)) return attempt
+      const lastLockAt = attempt.startedAt + sumOf(attempt.splits)
+      const splits = [...attempt.splits, now - lastLockAt]
+      return { ...attempt, splits, phase: splits.length === passes ? 'result' : 'running' }
     }
+
+    case 'result':
+      return attempt
   }
 }
 
-export function useDrill(definition: DrillDefinition) {
-  const drill = ref<DrillState>(freshDrill(definition.passes))
+export function useDrill(drill: { id: string; passes: number }) {
+  const { wheel, frameTime } = useWheel()
+  const { user } = useAuth()
+  const { bestOnCurrentWheel, saveRun } = useRuns()
+
+  const attempt = ref<Attempt>(FRESH_ATTEMPT)
   const isNewBest = ref(false)
 
-  const { wheel, steering } = useWheel(onFrame)
-  const { runsOnCurrentWheel, bestOnCurrentWheel, saveRun } = useRuns()
-  const { user } = useAuth()
-
   function reset() {
-    drill.value = freshDrill(definition.passes)
+    attempt.value = FRESH_ATTEMPT
     isNewBest.value = false
   }
 
-  function onFrame(frameTime: number, wheelMissingOrChanged: boolean) {
-    if (wheelMissingOrChanged) reset()
-    if (!wheel.value) return
-    if (!user.value) {
-      if (drill.value.phase !== 'ready') reset()
-      return
+  watch([() => wheel.value?.key, user], reset)
+
+  watch(frameTime, (now) => {
+    if (!wheel.value || !user.value) return
+    const next = advanceAttempt(attempt.value, drill.passes, lockSideOf(wheel.value.steering), now)
+    if (attempt.value.phase === 'running' && next.phase === 'result') {
+      const previousBest = bestOnCurrentWheel(drill.id)
+      const savedMs = saveRun(drill.id, next.splits)
+      isNewBest.value = previousBest === undefined || savedMs < previousBest
     }
-    const next = advanceDrill(drill.value, steering.value, frameTime)
-    const justFinished = drill.value.phase === 'running' && next.phase === 'result'
-    if (justFinished) saveFinishedDrill(next)
-    drill.value = next
-  }
+    attempt.value = next
+  })
 
-  function saveFinishedDrill(finished: DrillState) {
-    const previousBest = bestOnCurrentWheel(definition.id)
-    const ms = Math.round(finished.totalMs)
-    saveRun({
-      uid: user.value!.uid,
-      drill: definition.id,
-      wheel: wheel.value!.key,
-      ms,
-      splits: finished.splits.map(Math.round),
-      at: new Date().toISOString(),
-    })
-    isNewBest.value = previousBest === undefined || ms < previousBest
-  }
-
-  const lastTenRuns = computed(() => runsOnCurrentWheel(definition.id).slice(-10))
-
-  return { drill, lastTenRuns, isNewBest, reset }
+  return { attempt, isNewBest, reset }
 }

@@ -1,35 +1,17 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { shallowRef } from 'vue'
 import { useRouter } from 'vue-router'
-import { DRILLS, drillById } from '../components/drills/index.ts'
+import { DRILLS } from '../components/drills/index.ts'
 import Leaderboard from '../components/Leaderboard.vue'
-import SignInDialog from '../components/SignInDialog.vue'
 import { toSeconds, useRuns } from '../composables/useRuns.ts'
-import { useAuth } from '../composables/useAuth.ts'
 
-const { runsOnCurrentWheel, bestOnCurrentWheel } = useRuns()
-const { user } = useAuth()
 const router = useRouter()
-
-const selectedId = ref(DRILLS[0].id)
-const selected = computed(() => drillById(selectedId.value)!)
-const signInDialogOpen = ref(false)
+const { runsOnCurrentWheel, bestOnCurrentWheel } = useRuns()
+const selected = shallowRef(DRILLS[0])
 
 function bestLabel(drillId: string) {
   const best = bestOnCurrentWheel(drillId)
   return best === undefined ? '—' : `${toSeconds(best)} s`
-}
-
-const openSelectedDrill = () => router.push(`/drills/${selected.value.id}`)
-
-function startSelectedDrill() {
-  if (user.value) openSelectedDrill()
-  else signInDialogOpen.value = true
-}
-
-function continueAfterSignIn() {
-  signInDialogOpen.value = false
-  openSelectedDrill()
 }
 </script>
 
@@ -48,11 +30,11 @@ function continueAfterSignIn() {
             <button
               type="button"
               class="relative grid w-full cursor-pointer grid-cols-[1fr_80px_110px] items-center gap-4 px-6 py-5 text-left hover:bg-white/3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
-              :class="drill.id === selectedId ? 'bg-accent/10' : ''"
-              :aria-pressed="drill.id === selectedId"
-              @click="selectedId = drill.id"
+              :class="drill.id === selected.id ? 'bg-accent/10' : ''"
+              :aria-pressed="drill.id === selected.id"
+              @click="selected = drill"
             >
-              <span v-if="drill.id === selectedId" class="absolute inset-y-0 left-0 w-1 bg-accent"></span>
+              <span v-if="drill.id === selected.id" class="absolute inset-y-0 left-0 w-1 bg-accent"></span>
               <span class="flex min-w-0 items-center gap-4">
                 <span class="flex size-11 shrink-0 items-center justify-center rounded-lg bg-[#111316]">
                   <svg width="32" height="32" viewBox="0 0 120 120" aria-hidden="true">
@@ -80,7 +62,7 @@ function continueAfterSignIn() {
         <button
           type="button"
           class="flex min-h-12 shrink-0 cursor-pointer items-center gap-2 rounded-[10px] bg-accent px-6 font-medium text-[#1A0E05] hover:bg-[#FF8F3D]"
-          @click="startSelectedDrill"
+          @click="router.push(`/drills/${selected.id}`)"
         >
           <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5v11l9-5.5z" fill="currentColor" /></svg>
           Start
@@ -93,6 +75,5 @@ function continueAfterSignIn() {
       </div>
       <Leaderboard :key="selected.id" :drill="selected.id" />
     </section>
-    <SignInDialog :open="signInDialogOpen" :drill-name="selected.name" cancel-label="Cancel" @close="signInDialogOpen = false" @signed-in="continueAfterSignIn" />
   </main>
 </template>
