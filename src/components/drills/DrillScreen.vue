@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import type { Drill } from './index.ts'
 import DrillResult from './DrillResult.vue'
+import RestartIcon from '../icons/RestartIcon.vue'
 import { useDrill } from '../../composables/useDrill.ts'
 import { useWheel } from '../../composables/useWheel.ts'
 import { TIME } from '../../composables/useRuns.ts'
@@ -26,6 +27,17 @@ const eyebrow = computed(() => {
 </script>
 
 <template>
+  <Teleport defer to="#header-center">
+    <button
+      v-if="attempt.phase === 'running'"
+      type="button"
+      class="flex cursor-pointer items-center gap-2 rounded-full border border-line py-2 pr-3.5 pl-3 text-sm text-soft hover:border-ink hover:text-ink focus-visible:outline-2 focus-visible:outline-accent"
+      @click="reset"
+    >
+      <RestartIcon class="size-4" />
+      Restart
+    </button>
+  </Teleport>
   <main class="flex flex-1 flex-col items-center justify-center gap-10 px-10 py-4">
     <div class="flex h-[150px] w-full shrink-0 flex-col gap-2 text-center sm:h-[188px]">
       <div class="font-mono text-sm tracking-[0.08em] text-accent">{{ eyebrow }}</div>

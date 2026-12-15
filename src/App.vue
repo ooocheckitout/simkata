@@ -10,9 +10,10 @@ const route = useRoute()
 
 <template>
   <div class="flex min-h-screen flex-col">
-    <header class="flex min-h-20 flex-wrap items-center justify-between gap-4 px-10 py-4">
+    <header class="relative flex min-h-20 flex-wrap items-center justify-between gap-4 px-10 py-4">
+      <div id="header-center" class="absolute left-1/2 -translate-x-1/2"></div>
       <div class="flex items-center gap-6">
-        <RouterLink to="/" class="font-display text-[22px] font-semibold tracking-tight hover:text-accent" aria-label="simkata, all drills">simkata</RouterLink>
+        <RouterLink to="/" class="font-display text-[22px] font-semibold tracking-tight hover:text-accent" aria-label="simkata, all drills">sim<span class="text-accent">kata</span></RouterLink>
         <RouterLink
           v-if="route.path !== '/'"
           to="/"
