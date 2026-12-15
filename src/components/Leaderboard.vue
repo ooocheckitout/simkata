@@ -32,8 +32,8 @@ const isMe = (uid: string) => uid === user.value?.uid
       <span class="hidden sm:inline">WHEEL</span>
       <span class="text-right">{{ drill.scoring.label }}</span>
     </div>
-    <p v-if="!rows" class="px-6 py-5 text-muted">Loading…</p>
-    <p v-else-if="!rows.length" class="px-6 py-5 text-soft">No scores yet. Set the first one.</p>
+    <p v-if="!rows" class="px-6 py-4.5 leading-6 text-muted">Loading…</p>
+    <p v-else-if="!rows.length" class="px-6 py-4.5 leading-6 text-soft">No scores yet. Set the first one.</p>
     <ol v-else class="max-h-[560px] overflow-y-auto">
       <li
         v-for="(row, rank) in rows"

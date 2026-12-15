@@ -10,7 +10,7 @@
           <div class="absolute inset-y-1.5 left-0 w-1 -translate-x-1/2 rounded-sm bg-accent"></div>
         </div>
       </div>
-      <div class="relative h-4 font-mono text-[11px] tracking-[0.08em] text-muted">
+      <div class="relative h-lh font-mono text-[11px] tracking-[0.08em] text-muted">
         <span class="absolute left-1/4 -translate-x-1/2">LEFT</span>
         <span class="absolute left-1/2 -translate-x-1/2">CENTER</span>
         <span class="absolute left-3/4 -translate-x-1/2">RIGHT</span>

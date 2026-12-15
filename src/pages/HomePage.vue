@@ -72,7 +72,14 @@ function bestLabel(drill: Drill) {
       </div>
       <div class="flex flex-col gap-4 rounded-xl border border-line bg-panel p-6">
         <component :is="selected.demo" class="border-b border-[#23272D] pb-5" />
-        <p class="text-[17px] leading-relaxed text-soft">{{ selected.blurb }}</p>
+        <div class="grid">
+          <p
+            v-for="drill in DRILLS"
+            :key="drill.id"
+            class="col-start-1 row-start-1 text-[17px] leading-relaxed text-soft"
+            :class="drill.id === selected.id ? '' : 'invisible'"
+          >{{ drill.blurb }}</p>
+        </div>
         <span class="w-fit rounded-full border border-line px-3 py-1 font-mono text-xs text-muted">{{ selected.tag }}</span>
       </div>
       <Leaderboard :key="selected.id" :drill="selected" />
