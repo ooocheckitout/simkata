@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, watch } from 'vue'
-import { ZONE_DEGREES, stepOf, type Attempt } from '../../composables/useDrill.ts'
+import type { Attempt } from '../../composables/useDrill.ts'
+import { ZONE_DEGREES, stepOf } from '../../composables/holdZones.ts'
 import { degreesOf, percentOf, type Wheel } from '../../composables/useWheel.ts'
 import { useFfb } from '../../composables/useFfb.ts'
 

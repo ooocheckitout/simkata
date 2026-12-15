@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { TRACKING_MS, TRACKING_TOLERANCE_DEGREES, isOnTrack, trackingTargetAt, type Attempt } from '../../composables/useDrill.ts'
+import type { Attempt } from '../../composables/useDrill.ts'
+import { TRACKING_MS, TRACKING_TOLERANCE_DEGREES, isOnTrack, trackingTargetAt } from '../../composables/tracking.ts'
 import { degreesOf, percentOf, type Wheel } from '../../composables/useWheel.ts'
 
 const props = defineProps<{ attempt: Attempt; wheel: Wheel; ms: number }>()

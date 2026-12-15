@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { LOCK_THRESHOLD, lockSideOf, targetLockOf, type Attempt, type LockSide } from '../../composables/useDrill.ts'
+import type { Attempt } from '../../composables/useDrill.ts'
+import { LOCK_THRESHOLD, lockSideOf, targetLockOf, type LockSide } from '../../composables/lockToLock.ts'
 import { degreesOf, percentOf, type Wheel } from '../../composables/useWheel.ts'
 
 const props = defineProps<{ attempt: Attempt; wheel: Wheel; ms: number }>()
