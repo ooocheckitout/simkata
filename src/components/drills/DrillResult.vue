@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import type { Drill } from './index.ts'
 import { formatScore, scoreOf, useRuns } from '../../composables/useRuns.ts'
 
-const props = defineProps<{ drill: Drill; caption: string }>()
+const props = defineProps<{ drill: Drill }>()
 defineEmits<{ again: [] }>()
 
 const { runsOnCurrentWheel } = useRuns()
@@ -27,7 +27,7 @@ const clockTime = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: 
       <div class="flex flex-col gap-4">
         <div class="flex items-baseline justify-between">
           <h2 class="font-display text-xl font-semibold">{{ recentRuns.length > 1 ? `Last ${recentRuns.length} runs` : 'Last run' }}</h2>
-          <span class="text-[13px] text-muted">{{ caption }}</span>
+          <span class="text-[13px] text-muted">{{ drill.scoring.caption }}</span>
         </div>
         <div class="flex h-32 items-end gap-2" role="img" :aria-label="`Last ${recentRuns.length} results: ${recentScores.map((score) => formatScore(drill.scoring, score)).join(', ')}`">
           <div

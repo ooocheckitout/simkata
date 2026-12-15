@@ -14,9 +14,9 @@ export type LeaderboardEntry = { name: string; photo: string | null; wheel: stri
 
 export const toSeconds = (ms: number) => (ms / 1000).toFixed(3)
 
-export type Scoring = { field: 'ms' | 'points'; higherIsBetter: boolean; label: string; unit: string; value: (score: number) => string }
-export const TIME: Scoring = { field: 'ms', higherIsBetter: false, label: 'TIME', unit: 's', value: toSeconds }
-export const POINTS: Scoring = { field: 'points', higherIsBetter: true, label: 'POINTS', unit: 'pts', value: String }
+export type Scoring = { field: 'ms' | 'points'; higherIsBetter: boolean; label: string; unit: string; caption: string; value: (score: number) => string }
+export const TIME: Scoring = { field: 'ms', higherIsBetter: false, label: 'TIME', unit: 's', caption: 'Shorter is faster', value: toSeconds }
+export const POINTS: Scoring = { field: 'points', higherIsBetter: true, label: 'POINTS', unit: 'pts', caption: 'More is steadier', value: String }
 
 type ScoredDrill = { id: string; scoring: Scoring }
 

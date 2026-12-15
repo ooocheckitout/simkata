@@ -2,10 +2,12 @@ import { computed, ref, watch } from 'vue'
 import { useAuth } from './useAuth.ts'
 import { degreesOf, useWheel, type Wheel } from './useWheel.ts'
 import { isBetter, useRuns, type Scoring, type Trace } from './useRuns.ts'
+import { useFfb } from './useFfb.ts'
 
 export const LOCK_THRESHOLD = 0.97
-export const HOLD_BEFORE_COUNTDOWN_MS = 500
-export const COUNTDOWN_MS = 3000
+const HOLD_BEFORE_COUNTDOWN_MS = 500
+const COUNTDOWN_MS = 3000
+const START_BUZZ_MS = 80
 
 export type LockSide = -1 | 0 | 1
 
@@ -25,8 +27,13 @@ export interface DrillRules {
 
 const FRESH_ATTEMPT: Attempt = { phase: 'ready', startPose: null, startedAt: 0, splits: [], mark: null }
 
-export const sumOf = (splits: number[]) => splits.reduce((sum, split) => sum + split, 0)
-const nextSplit = (attempt: Attempt, now: number) => [...attempt.splits, now - attempt.startedAt - sumOf(attempt.splits)]
+const sumOf = (splits: number[]) => splits.reduce((sum, split) => sum + split, 0)
+const totalTime = (attempt: Attempt) => Math.round(sumOf(attempt.splits))
+
+function split(attempt: Attempt, now: number, count: number): Attempt {
+  const splits = [...attempt.splits, now - attempt.startedAt - sumOf(attempt.splits)]
+  return { ...attempt, splits, mark: null, phase: splits.length === count ? 'result' : 'running' }
+}
 
 export const LOCK_PASSES = 5
 
@@ -42,22 +49,15 @@ export const targetLockOf = (attempt: Attempt) =>
 export const LOCK_TO_LOCK: DrillRules = {
   startPose: (wheel) => lockSideOf(wheel.steering) || null,
   run(attempt, wheel, now) {
-    if (lockSideOf(wheel.steering) !== targetLockOf(attempt)) return attempt
-    const splits = nextSplit(attempt, now)
-    return { ...attempt, splits, phase: splits.length === LOCK_PASSES ? 'result' : 'running' }
+    return lockSideOf(wheel.steering) === targetLockOf(attempt) ? split(attempt, now, LOCK_PASSES) : attempt
   },
-  score: (attempt) => Math.round(sumOf(attempt.splits)),
-}
-
-const clampToReach = (degrees: number, wheel: Wheel, margin: number) => {
-  const reach = wheel.rotation / 2 - 2 * margin
-  return Math.max(-reach, Math.min(reach, degrees))
+  score: totalTime,
 }
 
 export const SIDE_DEGREES = 360
 export const ZONE_DEGREES = 10
 export const SETTLE_MS = 300
-export const SIDE_SWINGS = 5
+const SIDE_SWINGS = 5
 const SIDE_SEQUENCE = [SIDE_DEGREES, 0, -SIDE_DEGREES, 0]
 export const SIDE_TARGET_COUNT = SIDE_SWINGS * 2
 
@@ -70,20 +70,20 @@ export const SIDE_TO_SIDE: DrillRules = {
     if (Math.abs(degreesOf(wheel) - sideTargetOf(attempt)) > ZONE_DEGREES) return attempt.mark === null ? attempt : { ...attempt, mark: null }
     if (attempt.mark === null) return { ...attempt, mark: now }
     if (now - attempt.mark < SETTLE_MS) return attempt
-    const splits = nextSplit(attempt, now)
-    return { ...attempt, splits, mark: null, phase: splits.length === SIDE_TARGET_COUNT ? 'result' : 'running' }
+    return split(attempt, now, SIDE_TARGET_COUNT)
   },
-  score: (attempt) => Math.round(sumOf(attempt.splits)),
+  score: totalTime,
 }
 
 export const TRACKING_MS = 20_000
 export const TRACKING_TOLERANCE_DEGREES = 10
-export const TRACKING_POINTS_PER_SECOND = 100
+const TRACKING_POINTS_PER_SECOND = 100
 
 export const trackingTargetAt = (ms: number, wheel: Wheel) => {
   const s = ms / 1000
   const degrees = 150 * Math.sin((2 * Math.PI * s) / 9) + 70 * Math.sin((2 * Math.PI * s) / 4.3) + 27 * Math.sin((2 * Math.PI * s) / 2.1)
-  return clampToReach(degrees, wheel, TRACKING_TOLERANCE_DEGREES)
+  const reach = wheel.rotation / 2 - 2 * TRACKING_TOLERANCE_DEGREES
+  return Math.max(-reach, Math.min(reach, degrees))
 }
 
 export const isOnTrack = (wheel: Wheel, ms: number) => Math.abs(degreesOf(wheel) - trackingTargetAt(ms, wheel)) <= TRACKING_TOLERANCE_DEGREES
@@ -124,6 +124,7 @@ export function useDrill(drill: { id: string; rules: DrillRules; scoring: Scorin
   const { wheel, frameTime } = useWheel()
   const { user } = useAuth()
   const { bestOnCurrentWheel, saveRun } = useRuns()
+  const { vibrate } = useFfb()
 
   const attempt = ref<Attempt>(FRESH_ATTEMPT)
   const isNewBest = ref(false)
@@ -142,7 +143,10 @@ export function useDrill(drill: { id: string; rules: DrillRules; scoring: Scorin
   watch(frameTime, (now) => {
     if (!wheel.value || !user.value) return
     const next = advanceAttempt(attempt.value, drill.rules, wheel.value, now)
-    if (next.phase === 'running' && attempt.value.phase !== 'running') trace = { t: [], x: [] }
+    if (next.phase === 'running' && attempt.value.phase !== 'running') {
+      trace = { t: [], x: [] }
+      vibrate(START_BUZZ_MS)
+    }
     if (next.phase === 'running' || attempt.value.phase === 'running') {
       trace.t.push(Math.round(now - next.startedAt))
       trace.x.push(Math.round(wheel.value.steering * 32767))

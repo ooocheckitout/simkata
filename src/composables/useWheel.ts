@@ -44,6 +44,7 @@ function setRotation(key: string, degrees: number) {
 }
 
 export const degreesOf = (wheel: Wheel) => (wheel.steering * wheel.rotation) / 2
+export const percentOf = (wheel: Wheel, degrees: number) => 50 + Math.max(-1, Math.min(1, (2 * degrees) / wheel.rotation)) * 50
 
 const wheel = ref<Wheel | null>(null)
 const unsupportedPad = ref<UnsupportedPad | null>(null)
