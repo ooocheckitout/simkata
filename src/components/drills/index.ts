@@ -1,16 +1,19 @@
 import type { Component } from 'vue'
 import {
+  CATCH,
+  CATCHES,
   LOCK_PASSES,
   LOCK_TO_LOCK,
-  SIDE_TARGET_COUNT,
   SIDE_TO_SIDE,
   TRACKING,
   TRACKING_MS,
-  sideTargetOf,
+  stepOf,
   type Attempt,
   type DrillRules,
 } from '../../composables/useDrill.ts'
 import { POINTS, TIME, type Scoring } from '../../composables/useRuns.ts'
+import Catch from './Catch.vue'
+import CatchDemo from './CatchDemo.vue'
 import LockToLock from './LockToLock.vue'
 import LockToLockDemo from './LockToLockDemo.vue'
 import SideToSide from './SideToSide.vue'
@@ -34,6 +37,8 @@ export type Drill = {
 }
 
 const sideTargetName = (degrees: number) => (degrees === 0 ? 'CENTER' : degrees > 0 ? 'RIGHT TURN' : 'LEFT TURN')
+const stepsLeft = (attempt: Attempt) => attempt.plan.length - attempt.splits.length
+const catchesLeft = (attempt: Attempt) => Math.ceil(stepsLeft(attempt) / 2)
 
 export const DRILLS: Drill[] = [
   {
@@ -61,7 +66,7 @@ export const DRILLS: Drill[] = [
     blurb: 'Out of a chicane, the wheels must be straight again without looking at your hands. This teaches you to feel where center is. Turn fully one side, back to center, then fully the opposite side.',
     prompt: 'Hold the wheel at center',
     hold: 'HOLD AT CENTER',
-    progress: (attempt) => `${sideTargetName(sideTargetOf(attempt))} · ${SIDE_TARGET_COUNT - attempt.splits.length} TO GO`,
+    progress: (attempt) => `${sideTargetName(stepOf(attempt).degrees)} · ${stepsLeft(attempt)} TO GO`,
     rules: SIDE_TO_SIDE,
     scoring: TIME,
     bar: SideToSide,
@@ -80,5 +85,19 @@ export const DRILLS: Drill[] = [
     scoring: POINTS,
     bar: Tracking,
     demo: TrackingDemo,
+  },
+  {
+    id: 'catch',
+    icon: '/icons/catch.svg',
+    name: 'Catch',
+    tag: `${CATCHES} CATCHES`,
+    blurb: 'When the rear slides out on corner exit, you have a split second to countersteer. This teaches a quick, accurate catch and a clean unwind. Snap to each target, hold, then return to center.',
+    prompt: 'Hold the wheel at center',
+    hold: 'HOLD AT CENTER',
+    progress: (attempt) => (stepOf(attempt).degrees === 0 ? `UNWIND · ${catchesLeft(attempt) - 1} TO GO` : `CATCH · ${catchesLeft(attempt)} TO GO`),
+    rules: CATCH,
+    scoring: TIME,
+    bar: Catch,
+    demo: CatchDemo,
   },
 ]

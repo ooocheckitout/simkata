@@ -11,21 +11,28 @@ const START_BUZZ_MS = 80
 
 export type LockSide = -1 | 0 | 1
 
+export interface Step {
+  degrees: number
+  holdMs: number
+}
+
 export interface Attempt {
   phase: 'ready' | 'countdown' | 'running' | 'result'
   startPose: number | null
   startedAt: number
   splits: number[]
   mark: number | null
+  plan: Step[]
 }
 
 export interface DrillRules {
+  plan(wheel: Wheel): Step[]
   startPose(wheel: Wheel): number | null
   run(attempt: Attempt, wheel: Wheel, now: number): Attempt
   score(attempt: Attempt): number
 }
 
-const FRESH_ATTEMPT: Attempt = { phase: 'ready', startPose: null, startedAt: 0, splits: [], mark: null }
+const FRESH_ATTEMPT: Attempt = { phase: 'ready', startPose: null, startedAt: 0, splits: [], mark: null, plan: [] }
 
 const sumOf = (splits: number[]) => splits.reduce((sum, split) => sum + split, 0)
 const totalTime = (attempt: Attempt) => Math.round(sumOf(attempt.splits))
@@ -47,6 +54,7 @@ export const targetLockOf = (attempt: Attempt) =>
   ((attempt.splits.length % 2 === 0 ? -1 : 1) * (attempt.startPose ?? 0)) as LockSide
 
 export const LOCK_TO_LOCK: DrillRules = {
+  plan: () => [],
   startPose: (wheel) => lockSideOf(wheel.steering) || null,
   run(attempt, wheel, now) {
     return lockSideOf(wheel.steering) === targetLockOf(attempt) ? split(attempt, now, LOCK_PASSES) : attempt
@@ -56,22 +64,55 @@ export const LOCK_TO_LOCK: DrillRules = {
 
 export const SIDE_DEGREES = 360
 export const ZONE_DEGREES = 10
-export const SETTLE_MS = 300
+const SETTLE_MS = 300
 const SIDE_SWINGS = 5
-const SIDE_SEQUENCE = [SIDE_DEGREES, 0, -SIDE_DEGREES, 0]
-export const SIDE_TARGET_COUNT = SIDE_SWINGS * 2
 
 const isCentered = (wheel: Wheel) => Math.abs(degreesOf(wheel)) <= ZONE_DEGREES
-export const sideTargetOf = (attempt: Attempt) => SIDE_SEQUENCE[attempt.splits.length % SIDE_SEQUENCE.length]
+const settleAt = (degrees: number): Step => ({ degrees, holdMs: SETTLE_MS })
+export const stepOf = (attempt: Attempt) => attempt.plan[attempt.splits.length]
+
+function holdSteps(attempt: Attempt, wheel: Wheel, now: number): Attempt {
+  if (Math.abs(degreesOf(wheel) - stepOf(attempt).degrees) > ZONE_DEGREES) return attempt.mark === null ? attempt : { ...attempt, mark: null }
+  if (attempt.mark === null) return { ...attempt, mark: now }
+  if (now - attempt.mark < stepOf(attempt).holdMs) return attempt
+  return split(attempt, now, attempt.plan.length)
+}
 
 export const SIDE_TO_SIDE: DrillRules = {
+  plan: () => Array.from({ length: SIDE_SWINGS }, (_, swing) => [settleAt(swing % 2 ? -SIDE_DEGREES : SIDE_DEGREES), settleAt(0)]).flat(),
   startPose: (wheel) => (isCentered(wheel) ? 0 : null),
-  run(attempt, wheel, now) {
-    if (Math.abs(degreesOf(wheel) - sideTargetOf(attempt)) > ZONE_DEGREES) return attempt.mark === null ? attempt : { ...attempt, mark: null }
-    if (attempt.mark === null) return { ...attempt, mark: now }
-    if (now - attempt.mark < SETTLE_MS) return attempt
-    return split(attempt, now, SIDE_TARGET_COUNT)
+  run: holdSteps,
+  score: totalTime,
+}
+
+export const CATCHES = 7
+const CATCH_LOCK_TOTAL = 3.5
+const CATCH_HOLD_BASE_MS = 200
+const CATCH_HOLD_MS_PER_DEGREE = 2.5
+
+function randomSplit(count: number, total: number, min: number, max: number) {
+  const parts = Array.from({ length: count }, () => total / count)
+  for (let move = 0; move < count * 4; move++) {
+    const from = Math.floor(Math.random() * count)
+    const to = Math.floor(Math.random() * count)
+    const amount = Math.random() * Math.min(parts[from] - min, max - parts[to])
+    parts[from] -= amount
+    parts[to] += amount
+  }
+  return parts
+}
+
+export const CATCH: DrillRules = {
+  plan(wheel) {
+    const nearest = 2 * ZONE_DEGREES
+    const farthest = wheel.rotation / 2 - ZONE_DEGREES
+    return randomSplit(CATCHES, CATCH_LOCK_TOTAL, 0, 1).flatMap((reach) => {
+      const degrees = Math.round(nearest + reach * (farthest - nearest))
+      return [{ degrees: (Math.random() < 0.5 ? -1 : 1) * degrees, holdMs: CATCH_HOLD_BASE_MS + degrees * CATCH_HOLD_MS_PER_DEGREE }, settleAt(0)]
+    })
   },
+  startPose: (wheel) => (isCentered(wheel) ? 0 : null),
+  run: holdSteps,
   score: totalTime,
 }
 
@@ -89,6 +130,7 @@ export const trackingTargetAt = (ms: number, wheel: Wheel) => {
 export const isOnTrack = (wheel: Wheel, ms: number) => Math.abs(degreesOf(wheel) - trackingTargetAt(ms, wheel)) <= TRACKING_TOLERANCE_DEGREES
 
 export const TRACKING: DrillRules = {
+  plan: () => [],
   startPose: (wheel) => (isCentered(wheel) ? 0 : null),
   run(attempt, wheel, now) {
     const elapsed = Math.min(now - attempt.startedAt, TRACKING_MS)
@@ -107,7 +149,7 @@ function advanceAttempt(attempt: Attempt, rules: DrillRules, wheel: Wheel, now: 
       if (pose !== attempt.startPose) return { ...FRESH_ATTEMPT, startPose: pose, startedAt: now }
       if (pose === null) return attempt
       const heldMs = now - attempt.startedAt
-      if (heldMs >= HOLD_BEFORE_COUNTDOWN_MS + COUNTDOWN_MS) return { ...FRESH_ATTEMPT, phase: 'running', startPose: pose, startedAt: now }
+      if (heldMs >= HOLD_BEFORE_COUNTDOWN_MS + COUNTDOWN_MS) return { ...FRESH_ATTEMPT, phase: 'running', startPose: pose, startedAt: now, plan: rules.plan(wheel) }
       if (heldMs >= HOLD_BEFORE_COUNTDOWN_MS) return { ...attempt, phase: 'countdown' }
       return attempt
     }

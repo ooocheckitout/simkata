@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, watch } from 'vue'
-import { SETTLE_MS, SIDE_DEGREES, ZONE_DEGREES, sideTargetOf, type Attempt } from '../../composables/useDrill.ts'
+import { SIDE_DEGREES, ZONE_DEGREES, stepOf, type Attempt } from '../../composables/useDrill.ts'
 import { degreesOf, percentOf, type Wheel } from '../../composables/useWheel.ts'
 import { useFfb } from '../../composables/useFfb.ts'
 
@@ -12,9 +12,9 @@ const ZONE_DONE_BUZZ_MS = 40
 const ZONES = [-SIDE_DEGREES, 0, SIDE_DEGREES]
 const zoneWidthPercent = computed(() => (ZONE_DEGREES * 200) / props.wheel.rotation)
 
-const target = computed(() => (props.attempt.phase === 'running' ? sideTargetOf(props.attempt) : 0))
+const target = computed(() => (props.attempt.phase === 'running' ? stepOf(props.attempt).degrees : 0))
 const settleFraction = computed(() =>
-  props.attempt.mark === null ? 0 : Math.min(1, (props.attempt.startedAt + props.ms - props.attempt.mark) / SETTLE_MS),
+  props.attempt.mark === null ? 0 : Math.min(1, (props.attempt.startedAt + props.ms - props.attempt.mark) / stepOf(props.attempt).holdMs),
 )
 
 watch(
