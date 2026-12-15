@@ -7,6 +7,13 @@
       "script": "dev",
       "isBackground": true,
       "problemMatcher": []
+    },
+    {
+      "label": "e2e",
+      "type": "npm",
+      "script": "test:e2e",
+      "group": "test",
+      "problemMatcher": []
     }
   ]
 }

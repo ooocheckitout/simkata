@@ -29,6 +29,7 @@ test('complete lock-to-lock drill', async ({ page }) => {
   const popupOpened = page.waitForEvent('popup')
   await page.getByRole('button', { name: 'Sign in with Google' }).last().click()
   const popup = await popupOpened
+  await popup.waitForLoadState()
   await popup.getByText('Add new account').click()
   await popup.getByText('Auto-generate user information').click()
   await popup.getByText('Sign in with Google.com').click()

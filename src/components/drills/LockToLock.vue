@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { LOCK_THRESHOLD, lockSideOf, targetLockOf, type Attempt, type LockSide } from '../../composables/useDrill.ts'
 import { degreesOf, percentOf, type Wheel } from '../../composables/useWheel.ts'
 
-const props = defineProps<{ attempt: Attempt; wheel: Wheel }>()
+const props = defineProps<{ attempt: Attempt; wheel: Wheel; ms: number }>()
 
 const LOCK_ZONE_WIDTH_PERCENT = (1 - LOCK_THRESHOLD) * 50
 

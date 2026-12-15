@@ -33,7 +33,7 @@ const eyebrow = computed(() => {
         <h1 v-if="attempt.phase === 'ready'" class="w-full font-display text-[44px] sm:text-[56px] leading-[1.05] font-semibold tracking-[-0.03em]">{{ drill.prompt }}</h1>
         <h1 v-else-if="attempt.phase === 'countdown'" class="w-full font-mono text-[112px] leading-none font-medium text-accent sm:text-[160px]">{{ countdownDigit }}</h1>
         <h1 v-else class="w-full font-mono text-[72px] leading-none font-medium tracking-[-0.04em] tabular-nums sm:text-[160px]">
-          {{ drill.scoring.value(shownScore) }}<span class="text-[32px] text-muted sm:text-[56px]"> {{ drill.scoring.unit }}</span>
+          {{ drill.scoring.value(shownScore) }}<span class="text-[32px] text-muted sm:text-[56px]">{{ ` ${drill.scoring.unit}` }}</span>
         </h1>
       </div>
     </div>
