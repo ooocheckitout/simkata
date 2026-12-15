@@ -1,10 +1,57 @@
-<script setup lang="ts">
+<script lang="ts">
 import { computed, watch } from 'vue'
-import type { Attempt } from '../../composables/useDrill.ts'
-import { ZONE_DEGREES, stepOf } from '../../composables/holdZones.ts'
+import { totalTime, type Attempt, type DrillSpec } from '../../composables/useDrill.ts'
+import { ZONE_DEGREES, holdSteps, isCentered, settleAt, stepOf, stepsLeft } from '../../composables/holdZones.ts'
 import { degreesOf, percentOf, type Wheel } from '../../composables/useWheel.ts'
 import { useFfb } from '../../composables/useFfb.ts'
+import { TIME } from '../../composables/useRuns.ts'
 
+const CATCHES = 7
+const CATCH_LOCK_TOTAL = 3.5
+const CATCH_HOLD_BASE_MS = 200
+const CATCH_HOLD_MS_PER_DEGREE = 2.5
+
+function randomSplit(count: number, total: number, min: number, max: number) {
+  const parts = Array.from({ length: count }, () => total / count)
+  for (let move = 0; move < count * 4; move++) {
+    const from = Math.floor(Math.random() * count)
+    const to = Math.floor(Math.random() * count)
+    const amount = Math.random() * Math.min(parts[from] - min, max - parts[to])
+    parts[from] -= amount
+    parts[to] += amount
+  }
+  return parts
+}
+
+const catchesLeft = (attempt: Attempt) => Math.ceil(stepsLeft(attempt) / 2)
+
+export const catchDrill: DrillSpec = {
+  id: 'catch',
+  icon: '/icons/catch.svg',
+  name: 'Catch',
+  tag: `${CATCHES} CATCHES`,
+  blurb: 'When the rear slides out on corner exit, you have a split second to countersteer. This teaches a quick, accurate catch and a clean unwind. Snap to each target, hold, then return to center.',
+  prompt: 'Hold the wheel at center',
+  hold: 'HOLD AT CENTER',
+  progress: (attempt) => (stepOf(attempt).degrees === 0 ? `UNWIND · ${catchesLeft(attempt) - 1} TO GO` : `CATCH · ${catchesLeft(attempt)} TO GO`),
+  rules: {
+    plan(wheel) {
+      const nearest = 2 * ZONE_DEGREES
+      const farthest = wheel.rotation / 2 - ZONE_DEGREES
+      return randomSplit(CATCHES, CATCH_LOCK_TOTAL, 0, 1).flatMap((reach) => {
+        const degrees = Math.round(nearest + reach * (farthest - nearest))
+        return [{ degrees: (Math.random() < 0.5 ? -1 : 1) * degrees, holdMs: CATCH_HOLD_BASE_MS + degrees * CATCH_HOLD_MS_PER_DEGREE }, settleAt(0)]
+      })
+    },
+    startPose: (wheel) => (isCentered(wheel) ? 0 : null),
+    run: holdSteps,
+    score: totalTime,
+  },
+  scoring: TIME,
+}
+</script>
+
+<script setup lang="ts">
 const props = defineProps<{ attempt: Attempt; wheel: Wheel; ms: number }>()
 
 const { vibrate } = useFfb()

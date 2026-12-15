@@ -1,11 +1,36 @@
-<script setup lang="ts">
+<script lang="ts">
 import { computed, watch } from 'vue'
-import type { Attempt } from '../../composables/useDrill.ts'
-import { ZONE_DEGREES, stepOf } from '../../composables/holdZones.ts'
-import { SIDE_DEGREES } from '../../composables/sideToSide.ts'
+import { totalTime, type Attempt, type DrillSpec } from '../../composables/useDrill.ts'
+import { ZONE_DEGREES, holdSteps, isCentered, settleAt, stepOf, stepsLeft } from '../../composables/holdZones.ts'
 import { degreesOf, percentOf, type Wheel } from '../../composables/useWheel.ts'
 import { useFfb } from '../../composables/useFfb.ts'
+import { TIME } from '../../composables/useRuns.ts'
 
+const SIDE_DEGREES = 360
+const SIDE_SWINGS = 5
+
+const targetName = (degrees: number) => (degrees === 0 ? 'CENTER' : degrees > 0 ? 'RIGHT TURN' : 'LEFT TURN')
+
+export const sideToSide: DrillSpec = {
+  id: 'side-to-side',
+  icon: '/icons/side-to-side.svg',
+  name: 'Side to Side',
+  tag: '5 SWINGS',
+  blurb: 'Out of a chicane, the wheels must be straight again without looking at your hands. This teaches you to feel where center is. Turn fully one side, back to center, then fully the opposite side.',
+  prompt: 'Hold the wheel at center',
+  hold: 'HOLD AT CENTER',
+  progress: (attempt) => `${targetName(stepOf(attempt).degrees)} · ${stepsLeft(attempt)} TO GO`,
+  rules: {
+    plan: () => Array.from({ length: SIDE_SWINGS }, (_, swing) => [settleAt(swing % 2 ? -SIDE_DEGREES : SIDE_DEGREES), settleAt(0)]).flat(),
+    startPose: (wheel) => (isCentered(wheel) ? 0 : null),
+    run: holdSteps,
+    score: totalTime,
+  },
+  scoring: TIME,
+}
+</script>
+
+<script setup lang="ts">
 const props = defineProps<{ attempt: Attempt; wheel: Wheel; ms: number }>()
 
 const { vibrate } = useFfb()

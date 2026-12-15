@@ -1,9 +1,48 @@
-<script setup lang="ts">
+<script lang="ts">
 import { computed } from 'vue'
-import type { Attempt } from '../../composables/useDrill.ts'
-import { LOCK_THRESHOLD, lockSideOf, targetLockOf, type LockSide } from '../../composables/lockToLock.ts'
+import { split, totalTime, type Attempt, type DrillSpec } from '../../composables/useDrill.ts'
 import { degreesOf, percentOf, type Wheel } from '../../composables/useWheel.ts'
+import { TIME } from '../../composables/useRuns.ts'
 
+const LOCK_THRESHOLD = 0.97
+const LOCK_PASSES = 5
+
+type LockSide = -1 | 0 | 1
+
+function lockSideOf(steering: number): LockSide {
+  if (steering <= -LOCK_THRESHOLD) return -1
+  if (steering >= LOCK_THRESHOLD) return 1
+  return 0
+}
+
+const targetLockOf = (attempt: Attempt) =>
+  ((attempt.splits.length % 2 === 0 ? -1 : 1) * (attempt.startPose ?? 0)) as LockSide
+
+export const lockToLock: DrillSpec = {
+  id: 'lock-to-lock',
+  icon: '/icons/lock-to-lock.svg',
+  name: 'Lock-to-Lock',
+  tag: '5 LOCKS',
+  blurb: 'A spin or a tight hairpin needs the full wheel in an instant. This builds fast hands across the whole range. Swing from lock to lock.',
+  prompt: 'Hold at either lock',
+  hold: 'HOLD AT THE LOCK',
+  progress: (attempt) => {
+    const locksLeft = LOCK_PASSES - attempt.splits.length
+    return `${locksLeft} ${locksLeft === 1 ? 'LOCK' : 'LOCKS'} TO GO`
+  },
+  rules: {
+    plan: () => [],
+    startPose: (wheel) => lockSideOf(wheel.steering) || null,
+    run(attempt, wheel, now) {
+      return lockSideOf(wheel.steering) === targetLockOf(attempt) ? split(attempt, now, LOCK_PASSES) : attempt
+    },
+    score: totalTime,
+  },
+  scoring: TIME,
+}
+</script>
+
+<script setup lang="ts">
 const props = defineProps<{ attempt: Attempt; wheel: Wheel; ms: number }>()
 
 const LOCK_ZONE_WIDTH_PERCENT = (1 - LOCK_THRESHOLD) * 50
