@@ -4,6 +4,7 @@
 
 - src/pages: Application pages serving as user-facing entry points.
 - src/components: Reusable UI components representing distinct interface elements.
+- public/icons: Store SVG icons as separate files rather than embedding SVG markup inline.
 - src/composables: Reusable modules encapsulating shared logic and behavior.
 - e2e/smoke.spec.ts: A straightforward, linear smoke test that navigates through each screen and captures a screenshot. Keep it that way.
 

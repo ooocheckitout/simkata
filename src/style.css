@@ -19,3 +19,14 @@ body {
   color: var(--color-ink);
   font-family: var(--font-sans);
 }
+
+.pulse-zone {
+  animation: pulse-zone 2.4s ease-in-out infinite;
+}
+@keyframes pulse-zone {
+  0%, 100% { background: var(--color-line); }
+  50% { background: rgb(255 122 26 / 0.45); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pulse-zone { animation: none; background: rgb(255 122 26 / 0.3); }
+}

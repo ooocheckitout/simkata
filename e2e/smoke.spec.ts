@@ -19,11 +19,13 @@ test('complete lock-to-lock drill', async ({ page }) => {
   }
 
   await page.goto('/')
-  await page.getByText('No times yet').waitFor()
+  await page.getByText('No scores yet').waitFor()
   await screenshot('1-home')
 
   await page.getByRole('button', { name: 'Lock-to-Lock' }).click()
   await page.getByRole('button', { name: 'Start' }).click()
+  await page.getByText('Sign in to start').waitFor()
+  await screenshot('2-sign-in')
   const popupOpened = page.waitForEvent('popup')
   await page.getByRole('button', { name: 'Sign in with Google' }).last().click()
   const popup = await popupOpened
@@ -32,12 +34,19 @@ test('complete lock-to-lock drill', async ({ page }) => {
   await popup.getByText('Sign in with Google.com').click()
   await page.getByText('Hold at either lock').waitFor()
   await page.getByText('Logitech G29').waitFor()
-  await screenshot('2-drill')
+  await screenshot('3-drill')
 
-  await steer(-1, 3_800)
+  await steer(-1, 0)
+  await page.getByText('HOLD AT THE LOCK').waitFor()
+  await screenshot('4-countdown')
+  await page.getByText('5 LOCKS TO GO').waitFor()
   for (const x of [1, -1, 1, -1, 1]) await steer(x)
   await page.getByText('Just now').waitFor()
-  await screenshot('3-result')
+  await screenshot('5-result')
 
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(/\d+\.\d{3} s/)
+
+  await page.getByRole('link', { name: 'All drills', exact: true }).click()
+  await page.getByRole('region', { name: 'Leaderboard' }).getByText(/\d+\.\d{3} s/).waitFor()
+  await screenshot('6-home-after-run')
 })

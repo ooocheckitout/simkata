@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, watch } from 'vue'
 import type { Drill } from './index.ts'
+import DrillResult from './DrillResult.vue'
 import {
-  COUNTDOWN_MS,
-  HOLD_BEFORE_COUNTDOWN_MS,
+  LOCK_PASSES,
   LOCK_THRESHOLD,
   lockSideOf,
   sumOf,
@@ -12,31 +12,26 @@ import {
   type LockSide,
 } from '../../composables/useDrill.ts'
 import { useWheel } from '../../composables/useWheel.ts'
-import { toSeconds, useRuns } from '../../composables/useRuns.ts'
+import { toSeconds } from '../../composables/useRuns.ts'
 import { useFfb } from '../../composables/useFfb.ts'
 
 const props = defineProps<{ drill: Drill }>()
 
-const { wheel, frameTime } = useWheel()
-const { runsOnCurrentWheel } = useRuns()
-const { attempt, isNewBest, reset } = useDrill(props.drill)
+const { wheel } = useWheel()
+const { attempt, isNewBest, reset, msSinceStart, countdownDigit } = useDrill(props.drill)
 
 const { vibrate } = useFfb()
 
 const BUZZ_MS = 80
 const LOCK_ZONE_WIDTH_PERCENT = (1 - LOCK_THRESHOLD) * 50
 
-const recentRuns = computed(() => runsOnCurrentWheel(props.drill.id).slice(-10))
-const slowestRecentMs = computed(() => Math.max(...recentRuns.value.map((run) => run.ms)))
-const msSinceStart = computed(() => Math.max(0, frameTime.value - attempt.value.startedAt))
-const countdownDigit = computed(() => Math.ceil((HOLD_BEFORE_COUNTDOWN_MS + COUNTDOWN_MS - msSinceStart.value) / 1000))
 const targetLock = computed(() => targetLockOf(attempt.value))
 const currentLock = computed<LockSide>(() => (wheel.value ? lockSideOf(wheel.value.steering) : 0))
 const markerPercent = computed(() => 50 + Math.max(-1, Math.min(1, wheel.value?.steering ?? 0)) * 50)
 const progressFillPercent = computed(() => (targetLock.value === 1 ? markerPercent.value : 100 - markerPercent.value))
 
 const eyebrow = computed(() => {
-  const locksLeft = props.drill.passes - attempt.value.splits.length
+  const locksLeft = LOCK_PASSES - attempt.value.splits.length
   switch (attempt.value.phase) {
     case 'ready': return props.drill.name.toUpperCase()
     case 'countdown': return 'HOLD AT THE LOCK'
@@ -51,8 +46,6 @@ watch(
     if (phase === 'running') vibrate(BUZZ_MS)
   },
 )
-
-const clockTime = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
 
 const shouldPulseLock = (side: LockSide) => !!wheel.value && attempt.value.phase === 'ready' && currentLock.value !== side
 
@@ -83,37 +76,7 @@ function lockLabelClass(side: LockSide) {
       </div>
     </div>
 
-    <div v-if="attempt.phase === 'result'" class="flex w-full max-w-[880px] flex-col gap-6">
-      <div class="flex flex-wrap justify-center gap-3">
-        <button type="button" class="min-h-12 cursor-pointer rounded-[10px] bg-accent px-6 font-medium text-[#1A0E05] hover:bg-[#FF8F3D]" @click="reset">
-          Run again
-        </button>
-        <RouterLink to="/" class="flex min-h-12 items-center rounded-[10px] border border-line px-6 hover:border-ink">All drills</RouterLink>
-      </div>
-      <section class="grid gap-6 rounded-2xl border border-line bg-panel p-6 sm:grid-cols-2">
-        <div class="flex flex-col gap-4">
-          <div class="flex items-baseline justify-between">
-            <h2 class="font-display text-xl font-semibold">{{ recentRuns.length > 1 ? `Last ${recentRuns.length} runs` : 'Last run' }}</h2>
-            <span class="text-[13px] text-muted">Shorter is faster</span>
-          </div>
-          <div class="flex h-32 items-end gap-2" role="img" :aria-label="`Last ${recentRuns.length} run times in seconds: ${recentRuns.map((run) => toSeconds(run.ms)).join(', ')}`">
-            <div
-              v-for="(run, index) in recentRuns"
-              :key="run.at"
-              class="flex-1 rounded"
-              :class="index === recentRuns.length - 1 ? 'bg-accent' : 'bg-line'"
-              :style="{ height: `${(run.ms / slowestRecentMs) * 100}%` }"
-            ></div>
-          </div>
-        </div>
-        <ol class="flex flex-col text-[15px]">
-          <li v-for="(run, index) in recentRuns.slice(-4).reverse()" :key="run.at" class="flex justify-between border-[#23272D] py-2.5 not-last:border-b">
-            <span :class="index === 0 ? '' : 'text-soft'">{{ index === 0 ? 'Just now' : clockTime(run.at) }}</span>
-            <span class="font-mono" :class="index === 0 ? 'text-accent' : ''">{{ toSeconds(run.ms) }} s</span>
-          </li>
-        </ol>
-      </section>
-    </div>
+    <DrillResult v-if="attempt.phase === 'result'" :drill="drill" caption="Shorter is faster" @again="reset" />
 
     <div v-else class="flex w-full max-w-[880px] flex-col gap-3" :class="{ 'opacity-40': !wheel }">
       <div class="relative h-14 overflow-hidden rounded-xl border border-line bg-panel">

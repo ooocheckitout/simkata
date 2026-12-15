@@ -9,10 +9,22 @@ export type Trace = { t: number[]; x: number[] }
 // ponytail: traces longer than this are dropped to stay under Firestore's 1 MiB doc limit, chunk them if long runs matter
 const MAX_TRACE_SAMPLES = 20000
 
-type Run = { uid: string; drill: string; wheel: string; ms: number; splits: number[]; at: string }
-export type LeaderboardEntry = { name: string; photo: string | null; ms: number; wheel: string; at: string }
+type Run = { uid: string; drill: string; wheel: string; ms: number; splits: number[]; at: string; points?: number }
+export type LeaderboardEntry = { name: string; photo: string | null; wheel: string; at: string; ms?: number; points?: number }
 
 export const toSeconds = (ms: number) => (ms / 1000).toFixed(3)
+
+export type Scoring = { field: 'ms' | 'points'; higherIsBetter: boolean; label: string; unit: string; value: (score: number) => string }
+export const TIME: Scoring = { field: 'ms', higherIsBetter: false, label: 'TIME', unit: 's', value: toSeconds }
+export const POINTS: Scoring = { field: 'points', higherIsBetter: true, label: 'POINTS', unit: 'pts', value: String }
+
+type ScoredDrill = { id: string; scoring: Scoring }
+
+export const formatScore = (scoring: Scoring, score: number) => `${scoring.value(score)} ${scoring.unit}`
+export const scoreOf = (scoring: Scoring, scored: { ms?: number; points?: number }) => scored[scoring.field]!
+export const isBetter = (scoring: Scoring, score: number, than: number) => (scoring.higherIsBetter ? score > than : score < than)
+const bestOf = (scoring: Scoring, scores: number[]) =>
+  scores.length ? (scoring.higherIsBetter ? Math.max(...scores) : Math.min(...scores)) : undefined
 
 const { user } = useAuth()
 const { wheel } = useWheel()
@@ -29,39 +41,37 @@ watch(user, (signedInUser) => {
   }, console.error)
 }, { immediate: true })
 
-function runsOnCurrentWheel(drill: string) {
-  return myRuns.value.filter((run) => run.drill === drill && run.wheel === wheel.value?.key)
+function runsOnCurrentWheel(drill: ScoredDrill) {
+  return myRuns.value.filter((run) => run.drill === drill.id && run.wheel === wheel.value?.key && drill.scoring.field in run)
 }
 
-function bestOnCurrentWheel(drill: string) {
-  const times = runsOnCurrentWheel(drill).map((run) => run.ms)
-  return times.length ? Math.min(...times) : undefined
+function bestOnCurrentWheel(drill: ScoredDrill) {
+  return bestOf(drill.scoring, runsOnCurrentWheel(drill).map((run) => scoreOf(drill.scoring, run)))
 }
 
-function saveRun(drill: string, splits: number[], trace: Trace) {
+function saveRun(drill: ScoredDrill, result: { ms: number; score: number; splits: number[] }, trace: Trace) {
   const driver = user.value!
   const currentWheel = wheel.value!
   const run: Run = {
     uid: driver.uid,
-    drill,
+    drill: drill.id,
     wheel: currentWheel.key,
-    ms: Math.round(splits.reduce((sum, split) => sum + split, 0)),
-    splits: splits.map(Math.round),
+    ms: Math.round(result.ms),
+    splits: result.splits.map(Math.round),
     at: new Date().toISOString(),
+    [drill.scoring.field]: result.score,
   }
-  const bestOnAnyWheel = Math.min(...myRuns.value.filter((saved) => saved.drill === drill).map((saved) => saved.ms))
+  const bestOnAnyWheel = bestOf(drill.scoring, myRuns.value.filter((saved) => saved.drill === drill.id && drill.scoring.field in saved).map((saved) => scoreOf(drill.scoring, saved)))
 
   const runRef = doc(collection(db, 'runs'))
   const batch = writeBatch(db).set(runRef, run)
-  if (trace.t.length <= MAX_TRACE_SAMPLES) batch.set(doc(db, 'traces', runRef.id), { uid: run.uid, ...trace })
+  if (trace.t.length <= MAX_TRACE_SAMPLES) batch.set(doc(db, 'traces', runRef.id), { uid: run.uid, rotation: currentWheel.rotation, ...trace })
   batch.commit().catch(console.error)
 
-  if (run.ms < bestOnAnyWheel) {
-    const entry: LeaderboardEntry = { name: driver.displayName ?? 'Anonymous', photo: driver.photoURL, ms: run.ms, wheel: currentWheel.name, at: run.at }
-    setDoc(doc(db, 'leaderboards', drill, 'entries', driver.uid), entry).catch(console.error)
+  if (bestOnAnyWheel === undefined || isBetter(drill.scoring, result.score, bestOnAnyWheel)) {
+    const entry: LeaderboardEntry = { name: driver.displayName ?? 'Anonymous', photo: driver.photoURL, wheel: currentWheel.name, at: run.at, [drill.scoring.field]: result.score }
+    setDoc(doc(db, 'leaderboards', drill.id, 'entries', driver.uid), entry).catch(console.error)
   }
-
-  return run.ms
 }
 
 export function useRuns() {

@@ -1,13 +1,27 @@
 <script setup lang="ts">
+import { useRoute } from 'vue-router'
 import { useAuth } from './composables/useAuth.ts'
+import WheelStatus from './components/WheelStatus.vue'
+import ArrowLeftIcon from './components/icons/ArrowLeftIcon.vue'
 
 const { user, authReady, signIn, signOut } = useAuth()
+const route = useRoute()
 </script>
 
 <template>
   <div class="flex min-h-screen flex-col">
     <header class="flex min-h-20 flex-wrap items-center justify-between gap-4 px-10 py-4">
-      <RouterLink to="/" class="font-display text-[22px] font-semibold tracking-tight hover:text-accent" aria-label="simkata, all drills">simkata</RouterLink>
+      <div class="flex items-center gap-6">
+        <RouterLink to="/" class="font-display text-[22px] font-semibold tracking-tight hover:text-accent" aria-label="simkata, all drills">simkata</RouterLink>
+        <RouterLink
+          v-if="route.path !== '/'"
+          to="/"
+          class="flex items-center gap-2 rounded-full border border-line py-2 pr-3.5 pl-3 text-sm text-soft hover:border-ink hover:text-ink focus-visible:outline-2 focus-visible:outline-accent"
+        >
+          <ArrowLeftIcon class="size-4" />
+          Drills
+        </RouterLink>
+      </div>
       <div v-if="authReady" class="flex items-center gap-3 text-sm">
         <template v-if="user">
           <img v-if="user.photoURL" :src="user.photoURL" alt="" referrerpolicy="no-referrer" class="size-7 rounded-full" />
@@ -18,5 +32,6 @@ const { user, authReady, signIn, signOut } = useAuth()
       </div>
     </header>
     <RouterView />
+    <WheelStatus />
   </div>
 </template>

@@ -2,18 +2,20 @@
 import { onUnmounted, ref } from 'vue'
 import { collection, limit, onSnapshot, orderBy, query } from 'firebase/firestore'
 import { db } from '../firebase.ts'
-import { toSeconds, type LeaderboardEntry } from '../composables/useRuns.ts'
+import { formatScore, scoreOf, type LeaderboardEntry } from '../composables/useRuns.ts'
 import { useAuth } from '../composables/useAuth.ts'
+import type { Drill } from './drills/index.ts'
 
-const props = defineProps<{ drill: string }>()
+const props = defineProps<{ drill: Drill }>()
 
 const { user } = useAuth()
 
 const rows = ref<(LeaderboardEntry & { uid: string })[] | null>(null)
 
-const fastestFifty = query(collection(db, 'leaderboards', props.drill, 'entries'), orderBy('ms'), limit(50))
+const { field, higherIsBetter } = props.drill.scoring
+const bestFifty = query(collection(db, 'leaderboards', props.drill.id, 'entries'), orderBy(field, higherIsBetter ? 'desc' : 'asc'), limit(50))
 const stopListening = onSnapshot(
-  fastestFifty,
+  bestFifty,
   (snapshot) => (rows.value = snapshot.docs.map((entryDoc) => ({ uid: entryDoc.id, ...(entryDoc.data() as LeaderboardEntry) }))),
   console.error,
 )
@@ -28,10 +30,10 @@ const isMe = (uid: string) => uid === user.value?.uid
       <span>RANK</span>
       <span>DRIVER</span>
       <span class="hidden sm:inline">WHEEL</span>
-      <span class="text-right">TIME</span>
+      <span class="text-right">{{ drill.scoring.label }}</span>
     </div>
     <p v-if="!rows" class="px-6 py-5 text-muted">Loading…</p>
-    <p v-else-if="!rows.length" class="px-6 py-5 text-soft">No times yet. Set the first one.</p>
+    <p v-else-if="!rows.length" class="px-6 py-5 text-soft">No scores yet. Set the first one.</p>
     <ol v-else class="max-h-[560px] overflow-y-auto">
       <li
         v-for="(row, rank) in rows"
@@ -46,7 +48,7 @@ const isMe = (uid: string) => uid === user.value?.uid
           <span class="truncate" :class="isMe(row.uid) ? 'text-accent' : ''">{{ row.name }}</span>
         </span>
         <span class="hidden truncate text-[13px] text-muted sm:inline">{{ row.wheel }}</span>
-        <span class="text-right font-mono">{{ toSeconds(row.ms) }} s</span>
+        <span class="text-right font-mono">{{ formatScore(drill.scoring, scoreOf(drill.scoring, row)) }}</span>
       </li>
     </ol>
   </div>

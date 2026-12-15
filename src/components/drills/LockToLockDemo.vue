@@ -1,11 +1,6 @@
 <template>
   <div class="demo flex items-center gap-6" role="img" aria-label="Animation: the wheel turns from full left lock to full right lock and back, and the bar marker follows into each lock zone.">
-    <svg class="wheel size-16 shrink-0" viewBox="0 0 120 120" aria-hidden="true">
-      <circle cx="60" cy="60" r="44" fill="none" stroke="#F2F2F0" stroke-width="8" />
-      <circle cx="60" cy="60" r="9" fill="none" stroke="#F2F2F0" stroke-width="6" />
-      <path d="M20 60H51M69 60H100M60 69V100" stroke="#F2F2F0" stroke-width="7" stroke-linecap="round" />
-      <rect x="56" y="12" width="8" height="12" rx="2" fill="#FF7A1A" />
-    </svg>
+    <img src="/icons/wheel.svg" alt="" class="wheel size-16 shrink-0" />
     <div class="flex flex-1 flex-col gap-2">
       <div class="relative h-10 overflow-hidden rounded-lg border border-line bg-[#111316]">
         <div class="zone-l absolute inset-y-0 left-0 w-[6%] bg-line"></div>

@@ -3,7 +3,9 @@ import { shallowRef } from 'vue'
 import { useRouter } from 'vue-router'
 import { DRILLS } from '../components/drills/index.ts'
 import Leaderboard from '../components/Leaderboard.vue'
-import { toSeconds, useRuns } from '../composables/useRuns.ts'
+import PlayIcon from '../components/icons/PlayIcon.vue'
+import { formatScore, useRuns } from '../composables/useRuns.ts'
+import type { Drill } from '../components/drills/index.ts'
 import { useFfb } from '../composables/useFfb.ts'
 
 const router = useRouter()
@@ -16,9 +18,9 @@ async function start() {
   router.push(`/drills/${selected.value.id}`)
 }
 
-function bestLabel(drillId: string) {
-  const best = bestOnCurrentWheel(drillId)
-  return best === undefined ? '—' : `${toSeconds(best)} s`
+function bestLabel(drill: Drill) {
+  const best = bestOnCurrentWheel(drill)
+  return best === undefined ? '—' : formatScore(drill.scoring, best)
 }
 </script>
 
@@ -44,19 +46,12 @@ function bestLabel(drillId: string) {
               <span v-if="drill.id === selected.id" class="absolute inset-y-0 left-0 w-1 bg-accent"></span>
               <span class="flex min-w-0 items-center gap-4">
                 <span class="flex size-11 shrink-0 items-center justify-center rounded-lg bg-[#111316]">
-                  <svg width="32" height="32" viewBox="0 0 120 120" aria-hidden="true">
-                    <path d="M60 2C67 17 79 21 77 37C85 31 87 23 85 16C98 29 100 48 90 60H30C20 48 22 29 35 16C33 24 37 31 44 36C42 21 52 15 60 2Z" fill="#FF7A1A" />
-                    <path d="M60 18C65 29 74 33 72 45C70 52 50 52 48 45C46 36 55 30 60 18Z" fill="#FFC56B" />
-                    <circle cx="60" cy="72" r="40" fill="#111316" stroke="#F2F2F0" stroke-width="8" />
-                    <circle cx="60" cy="72" r="9" fill="none" stroke="#F2F2F0" stroke-width="6" />
-                    <path d="M24 72H51M69 72H96M60 81V108" stroke="#F2F2F0" stroke-width="7" stroke-linecap="round" />
-                    <rect x="56" y="30" width="8" height="12" rx="2" fill="#FF7A1A" />
-                  </svg>
+                  <img :src="drill.icon" alt="" class="size-8" />
                 </span>
                 <span class="truncate font-medium">{{ drill.name }}</span>
               </span>
-              <span class="text-right font-mono text-soft">{{ runsOnCurrentWheel(drill.id).length }}</span>
-              <span class="text-right font-mono">{{ bestLabel(drill.id) }}</span>
+              <span class="text-right font-mono text-soft">{{ runsOnCurrentWheel(drill).length }}</span>
+              <span class="text-right font-mono">{{ bestLabel(drill) }}</span>
             </button>
           </li>
         </ul>
@@ -71,16 +66,16 @@ function bestLabel(drillId: string) {
           class="flex min-h-12 shrink-0 cursor-pointer items-center gap-2 rounded-[10px] bg-accent px-6 font-medium text-[#1A0E05] hover:bg-[#FF8F3D]"
           @click="start"
         >
-          <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5v11l9-5.5z" fill="currentColor" /></svg>
+          <PlayIcon class="size-3.5" />
           Start
         </button>
       </div>
       <div class="flex flex-col gap-4 rounded-xl border border-line bg-panel p-6">
         <component :is="selected.demo" class="border-b border-[#23272D] pb-5" />
         <p class="text-[17px] leading-relaxed text-soft">{{ selected.blurb }}</p>
-        <span class="w-fit rounded-full border border-line px-3 py-1 font-mono text-xs text-muted">{{ selected.passes }} LOCKS</span>
+        <span class="w-fit rounded-full border border-line px-3 py-1 font-mono text-xs text-muted">{{ selected.tag }}</span>
       </div>
-      <Leaderboard :key="selected.id" :drill="selected.id" />
+      <Leaderboard :key="selected.id" :drill="selected" />
     </section>
   </main>
 </template>
