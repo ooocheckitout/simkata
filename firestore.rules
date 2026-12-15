@@ -1,50 +1,23 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function isPlausibleDurationMs(ms) {
-      return ms is int && ms > 0 && ms < 3600000;
-    }
-
-    function isPlausiblePoints(points) {
-      return points is int && points >= 0 && points <= 100000;
-    }
-
     function isSignedInAs(uid) {
       return request.auth != null && request.auth.uid == uid;
     }
 
     match /runs/{runId} {
       allow read: if isSignedInAs(resource.data.uid);
-      allow create: if isSignedInAs(request.resource.data.uid)
-        && isPlausibleDurationMs(request.resource.data.ms)
-        && (!('points' in request.resource.data) || isPlausiblePoints(request.resource.data.points));
+      allow create: if isSignedInAs(request.resource.data.uid);
     }
 
     match /traces/{runId} {
       allow read: if isSignedInAs(resource.data.uid);
-      allow create: if isSignedInAs(request.resource.data.uid)
-        && existsAfter(/databases/$(database)/documents/runs/$(runId));
+      allow create: if isSignedInAs(request.resource.data.uid);
     }
 
     match /leaderboards/{drill}/entries/{uid} {
-      function isPointsEntry() {
-        return 'points' in request.resource.data;
-      }
-
-      function hasPlausibleScore() {
-        return isPointsEntry() ? isPlausiblePoints(request.resource.data.points) : isPlausibleDurationMs(request.resource.data.ms);
-      }
-
-      function isFirstOrBetterScore() {
-        return resource == null || (isPointsEntry()
-          ? request.resource.data.points > resource.data.points
-          : request.resource.data.ms < resource.data.ms);
-      }
-
       allow read: if true;
-      allow create, update: if isSignedInAs(uid)
-        && hasPlausibleScore()
-        && isFirstOrBetterScore();
+      allow create, update: if isSignedInAs(uid);
     }
   }
 }

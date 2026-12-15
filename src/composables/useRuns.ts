@@ -42,7 +42,7 @@ watch(user, (signedInUser) => {
 }, { immediate: true })
 
 function runsOnCurrentWheel(drill: ScoredDrill) {
-  return myRuns.value.filter((run) => run.drill === drill.id && run.wheel === wheel.value?.key && drill.scoring.field in run)
+  return myRuns.value.filter((run) => run.drill === drill.id && run.wheel === wheel.value?.key)
 }
 
 function bestOnCurrentWheel(drill: ScoredDrill) {
@@ -61,7 +61,7 @@ function saveRun(drill: ScoredDrill, result: { ms: number; score: number; splits
     at: new Date().toISOString(),
     [drill.scoring.field]: result.score,
   }
-  const bestOnAnyWheel = bestOf(drill.scoring, myRuns.value.filter((saved) => saved.drill === drill.id && drill.scoring.field in saved).map((saved) => scoreOf(drill.scoring, saved)))
+  const bestOnAnyWheel = bestOf(drill.scoring, myRuns.value.filter((saved) => saved.drill === drill.id).map((saved) => scoreOf(drill.scoring, saved)))
 
   const runRef = doc(collection(db, 'runs'))
   const batch = writeBatch(db).set(runRef, run)
