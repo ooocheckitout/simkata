@@ -9,26 +9,33 @@ interface HidReportItem {
   logicalMinimum: number
   logicalMaximum: number
   isArray: boolean
+  isRange: boolean
+  isConstant: boolean
 }
 
-interface HidReport {
+export interface HidReport {
   reportId: number
   items: HidReportItem[]
 }
 
 export interface HidCollection {
+  inputReports?: HidReport[]
   outputReports?: HidReport[]
   featureReports?: HidReport[]
   children?: HidCollection[]
 }
 
-interface HidDevice {
+export interface HidDevice {
+  productName: string
+  vendorId: number
+  productId: number
   opened: boolean
   collections: HidCollection[]
   open(): Promise<void>
   sendReport(reportId: number, data: BufferSource): Promise<void>
   sendFeatureReport(reportId: number, data: BufferSource): Promise<void>
   receiveFeatureReport(reportId: number): Promise<DataView>
+  addEventListener(type: 'inputreport', listener: (event: { reportId: number; data: DataView }) => void): void
 }
 
 interface Hid {
@@ -76,7 +83,7 @@ const VIBRATION_HALF_PERIOD_MS = 10
 const VIBRATION_STRENGTH = 0.2
 const INFINITE_DURATION = 0xffff
 const LOOP_FOREVER = 255
-const WHEEL_FILTERS = [
+export const WHEEL_FILTERS = [
   { usagePage: 0x01, usage: 0x04 },
   { usagePage: 0x01, usage: 0x05 },
 ]
@@ -145,7 +152,7 @@ export function pidReportsOf(collections: HidCollection[]) {
 
 type PidReports = NonNullable<ReturnType<typeof pidReportsOf>>
 
-const hid = (navigator as Navigator & { hid?: Hid }).hid
+export const hid = (navigator as Navigator & { hid?: Hid }).hid
 export const supported = !!hid
 const ready = ref(false)
 let device: HidDevice | null = null

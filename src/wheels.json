@@ -1,5 +1,5 @@
 [
-  { "name": "Moza R9", "vendorId": "346e", "productId": "0002", "steeringAxis": 0, "invert": false },
-  { "name": "Logitech G29", "vendorId": "046d", "productId": "c24f", "steeringAxis": 0, "invert": false },
-  { "name": "Thrustmaster T300RS", "vendorId": "044f", "productId": "b66e", "steeringAxis": 0, "invert": false }
+  { "name": "Moza R9", "vendorId": "346e", "productId": "0002", "rotation": 900, "steeringAxis": 0, "throttleAxis": 2, "brakeAxis": 5, "invertSteering": false, "invertPedals": false },
+  { "name": "Logitech G29", "vendorId": "046d", "productId": "c24f", "rotation": 900, "steeringAxis": 0, "throttleAxis": 1, "brakeAxis": 2, "invertSteering": false, "invertPedals": true },
+  { "name": "Thrustmaster T300RS", "vendorId": "044f", "productId": "b66e", "rotation": 1080, "steeringAxis": 0, "throttleAxis": 5, "brakeAxis": 1, "invertSteering": false, "invertPedals": true }
 ]

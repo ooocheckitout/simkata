@@ -1,7 +1,7 @@
 import { ref } from 'vue'
 import supportedWheels from '../wheels.json'
 
-export type Wheel = { key: string; name: string; steering: number; rotation: number }
+export type Wheel = { key: string; name: string; steering: number; throttle: number; brake: number; rotation: number }
 type UnsupportedPad = { key: string; name: string }
 
 export function vendorProductKey(padId: string) {
@@ -22,21 +22,28 @@ function findSupportedWheel(pads: Gamepad[]): Wheel | null {
     const key = vendorProductKey(pad.id)
     const supported = supportedWheelFor(key)
     if (!supported) continue
-    const rawSteering = pad.axes[supported.steeringAxis] ?? 0
-    return { key, name: supported.name, steering: supported.invert ? -rawSteering : rawSteering, rotation: rotationOf(key) }
+    const rawSteering = pad.axes[supported.steeringAxis]
+    return {
+      key,
+      name: supported.name,
+      steering: supported.invertSteering ? -rawSteering : rawSteering,
+      throttle: pedalOf(pad.axes[supported.throttleAxis], supported.invertPedals),
+      brake: pedalOf(pad.axes[supported.brakeAxis], supported.invertPedals),
+      rotation: rotations.value[key] ?? supported.rotation,
+    }
   }
   return null
 }
+
+const pedalOf = (axis: number, inverted: boolean) => ((inverted ? -axis : axis) + 1) / 2
 
 function describePad(pad: Gamepad): UnsupportedPad {
   return { key: vendorProductKey(pad.id), name: pad.id.replace(/\s*\(.*$/, '') || pad.id }
 }
 
-const DEFAULT_ROTATION = 900
 const ROTATION_LIMITS = { min: 90, max: 3600 }
 const ROTATIONS_KEY = 'rotations'
 const rotations = ref<Record<string, number>>(JSON.parse(localStorage.getItem(ROTATIONS_KEY) ?? '{}'))
-const rotationOf = (key: string) => rotations.value[key] ?? DEFAULT_ROTATION
 
 function setRotation(key: string, degrees: number) {
   rotations.value = { ...rotations.value, [key]: Math.round(Math.max(ROTATION_LIMITS.min, Math.min(ROTATION_LIMITS.max, degrees))) }

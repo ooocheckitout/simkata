@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test'
 test('complete lock-to-lock drill', async ({ page }) => {
   await page.addInitScript(() => {
     (globalThis as any).__FIREBASE_DEFAULTS__ = { emulatorHosts: { auth: '127.0.0.1:9099', firestore: '127.0.0.1:8085' } }
-    const pad = { id: 'G29 (Vendor: 046d Product: c24f)', index: 0, axes: [0] }
+    const pad = { id: 'MOZA R9 Base (Vendor: 346e Product: 0002)', index: 0, axes: [0, -1, -1, -1, -1, -1] }
     ;(window as any).steer = (x: number) => { pad.axes[0] = x }
     navigator.getGamepads = () => [pad as any]
   })
