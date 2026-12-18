@@ -4,8 +4,9 @@ test('complete lock-to-lock drill', async ({ page }) => {
   await page.addInitScript(() => {
     (globalThis as any).__FIREBASE_DEFAULTS__ = { emulatorHosts: { auth: '127.0.0.1:9099', firestore: '127.0.0.1:8085' } }
     const pad = { id: 'MOZA R9 Base (Vendor: 346e Product: 0002)', index: 0, axes: [0, -1, -1, -1, -1, -1] }
-    ;(window as any).steer = (x: number) => { pad.axes[0] = x }
+      ; (window as any).steer = (x: number) => { pad.axes[0] = x }
     navigator.getGamepads = () => [pad as any]
+    Object.defineProperty(navigator, 'hid', { value: undefined })
   })
 
   const steer = async (x: number, ms = 150) => {
@@ -33,8 +34,9 @@ test('complete lock-to-lock drill', async ({ page }) => {
   await popup.getByText('Add new account').click()
   await popup.getByText('Auto-generate user information').click()
   await popup.getByText('Sign in with Google.com').click()
+  await page.getByText('Sign in to start').waitFor({ state: 'hidden' })
   await page.getByText('Hold at either lock').waitFor()
-  await page.getByText('Logitech G29').waitFor()
+  await page.getByText('Moza R9').waitFor()
   await screenshot('3-drill')
 
   await steer(-1, 0)
