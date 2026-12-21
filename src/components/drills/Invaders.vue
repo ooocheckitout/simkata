@@ -211,7 +211,7 @@ watch(
       </template>
     </svg>
   </div>
-  <div class="grid grid-cols-[1fr_auto_1fr] items-end gap-6 font-mono text-[11px] tracking-[0.08em] text-muted">
+  <div class="grid grid-cols-[1fr_auto_1fr] items-end gap-3 font-mono text-[11px] tracking-[0.08em] whitespace-nowrap text-muted sm:gap-6">
     <div class="flex flex-col gap-1.5">
       <span :class="{ 'text-accent': firing }">THROTTLE · FIRE</span>
       <div class="relative h-1.5 overflow-hidden rounded-full bg-line">
@@ -220,7 +220,7 @@ watch(
       </div>
     </div>
     <div class="flex gap-1.5" :aria-label="`${running ? game.lives : LIVES} lives`">
-      <img v-for="life in LIVES" :key="life" src="/icons/ship.svg" alt="" class="size-8" :class="{ 'opacity-20': running && life > game.lives }" />
+      <img v-for="life in LIVES" :key="life" src="/icons/ship.svg" alt="" class="size-6 sm:size-8" :class="{ 'opacity-20': running && life > game.lives }" />
     </div>
     <div class="flex flex-col items-end gap-1.5">
       <span :class="{ 'text-ok': shielding }">BRAKE · SHIELD</span>

@@ -9,18 +9,19 @@ const route = useRoute()
 </script>
 
 <template>
-  <div class="flex min-h-screen flex-col">
-    <header class="relative flex min-h-20 flex-wrap items-center justify-between gap-4 px-10 py-4">
-      <div id="header-center" class="absolute left-1/2 -translate-x-1/2"></div>
-      <div class="flex items-center gap-6">
+  <div class="flex min-h-[calc(100dvh/var(--zoom))] flex-col">
+    <header class="relative flex min-h-20 flex-wrap items-center justify-between gap-4 px-5 py-4 sm:px-10">
+      <div id="header-center" class="absolute left-1/2 hidden -translate-x-1/2 lg:block"></div>
+      <div class="flex items-center gap-3 sm:gap-6">
         <RouterLink to="/" class="font-display text-[22px] font-semibold tracking-tight hover:text-accent" aria-label="simkata, all drills">sim<span class="text-accent">kata</span></RouterLink>
         <RouterLink
           v-if="route.path !== '/'"
           to="/"
-          class="flex items-center gap-2 rounded-full border border-line py-2 pr-3.5 pl-3 text-sm text-soft hover:border-ink hover:text-ink focus-visible:outline-2 focus-visible:outline-accent"
+          class="flex items-center gap-2 rounded-full border border-line py-2 pr-3 pl-3 text-sm text-soft hover:border-ink hover:text-ink focus-visible:outline-2 focus-visible:outline-accent sm:pr-3.5"
+          aria-label="Drills"
         >
           <ArrowLeftIcon class="size-4" />
-          Drills
+          <span class="hidden sm:inline">Drills</span>
         </RouterLink>
         <div id="header-actions"></div>
       </div>
@@ -30,7 +31,7 @@ const route = useRoute()
           <span class="hidden sm:inline">{{ user.displayName }}</span>
           <button class="text-soft hover:text-accent" @click="signOut">Sign out</button>
         </template>
-        <button v-else class="rounded-full border border-line px-3.5 py-2 hover:text-accent" @click="signIn">Sign in with Google</button>
+        <button v-else class="rounded-full border border-line px-3.5 py-2 hover:text-accent" @click="signIn">Sign in<span class="hidden sm:inline"> with Google</span></button>
       </div>
     </header>
     <RouterView />

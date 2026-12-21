@@ -37,14 +37,15 @@ const eyebrow = computed(() => {
   <Teleport defer to="#header-actions">
     <button
       type="button"
-      class="flex cursor-pointer items-center gap-2 rounded-full border border-line py-2 pr-3.5 pl-3 text-sm text-soft hover:border-ink hover:text-ink focus-visible:outline-2 focus-visible:outline-accent"
+      class="flex cursor-pointer items-center gap-2 rounded-full border border-line py-2 pr-3 pl-3 text-sm text-soft hover:border-ink hover:text-ink focus-visible:outline-2 focus-visible:outline-accent sm:pr-3.5"
+      aria-label="Restart"
       @click="reset"
     >
       <RestartIcon class="size-4" />
-      Restart
+      <span class="hidden sm:inline">Restart</span>
     </button>
   </Teleport>
-  <main class="flex-1 gap-10 px-10 py-4" :class="centered ? 'grid grid-rows-[1fr_auto_1fr] justify-items-center' : 'flex flex-col items-center justify-center'">
+  <main class="flex-1 gap-10 px-5 py-4 sm:px-10" :class="centered ? 'grid grid-rows-[1fr_auto_1fr] justify-items-center' : 'flex flex-col items-center justify-center'">
     <div class="flex w-full shrink-0 flex-col gap-2 self-end text-center" :class="{ 'h-[150px] sm:h-[188px]': !centered }">
       <div class="font-mono text-sm tracking-[0.08em] text-accent">{{ eyebrow }}</div>
       <div class="flex flex-1 items-center">

@@ -15,7 +15,16 @@
 }
 
 html {
+  --zoom: 1;
+  zoom: var(--zoom);
   scrollbar-gutter: stable;
+}
+
+@media (min-width: 2400px) {
+  html { --zoom: 1.333; }
+}
+@media (min-width: 3400px) {
+  html { --zoom: 2; }
 }
 
 body {

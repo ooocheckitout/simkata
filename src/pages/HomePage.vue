@@ -25,20 +25,20 @@ function bestLabel(drill: Drill) {
 </script>
 
 <template>
-  <main class="mx-auto grid w-full max-w-[1280px] flex-1 items-start gap-10 px-10 pt-6 pb-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+  <main class="mx-auto grid w-full max-w-[1280px] flex-1 items-start gap-10 px-5 pt-6 pb-16 sm:px-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
     <section class="flex flex-col gap-6" aria-labelledby="drills-title">
       <h1 id="drills-title" class="flex h-12 items-center font-display text-[32px] font-semibold tracking-tight">Drills</h1>
       <div class="overflow-hidden rounded-xl border border-line bg-panel">
-        <div class="grid grid-cols-[1fr_80px_110px] gap-4 border-b border-line px-6 py-3 font-mono text-xs tracking-[0.08em] text-muted">
+        <div class="grid grid-cols-[1fr_96px] gap-4 border-b border-line px-4 py-3 sm:grid-cols-[1fr_80px_110px] sm:px-6 font-mono text-xs tracking-[0.08em] text-muted">
           <span>NAME</span>
-          <span class="text-right">RUNS</span>
+          <span class="hidden text-right sm:inline">RUNS</span>
           <span class="text-right">YOUR BEST</span>
         </div>
         <ul>
           <li v-for="drill in DRILLS" :key="drill.id" class="not-last:border-b not-last:border-[#23272D]">
             <button
               type="button"
-              class="relative grid w-full cursor-pointer grid-cols-[1fr_80px_110px] items-center gap-4 px-6 py-5 text-left hover:bg-white/3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
+              class="relative grid w-full cursor-pointer grid-cols-[1fr_96px] items-center gap-4 px-4 py-4 sm:grid-cols-[1fr_80px_110px] sm:px-6 sm:py-5 text-left hover:bg-white/3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
               :class="drill.id === selected.id ? 'bg-accent/10' : ''"
               :aria-pressed="drill.id === selected.id"
               @click="selected = drill"
@@ -50,7 +50,7 @@ function bestLabel(drill: Drill) {
                 </span>
                 <span class="truncate font-medium">{{ drill.name }}</span>
               </span>
-              <span class="text-right font-mono text-soft">{{ runsOnCurrentWheel(drill).length }}</span>
+              <span class="hidden text-right font-mono text-soft sm:inline">{{ runsOnCurrentWheel(drill).length }}</span>
               <span class="text-right font-mono">{{ bestLabel(drill) }}</span>
             </button>
           </li>
@@ -70,7 +70,7 @@ function bestLabel(drill: Drill) {
           Start
         </button>
       </div>
-      <div class="flex flex-col gap-4 rounded-xl border border-line bg-panel p-6">
+      <div class="flex flex-col gap-4 rounded-xl border border-line bg-panel p-4 sm:p-6">
         <component :is="selected.demo" class="border-b border-[#23272D] pb-5" />
         <div class="grid">
           <p

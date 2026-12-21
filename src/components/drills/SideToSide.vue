@@ -79,7 +79,7 @@ function zoneClass(zone: number) {
     <span
       v-for="zone in ZONES"
       :key="zone"
-      class="absolute -translate-x-1/2"
+      class="absolute -translate-x-1/2 whitespace-nowrap"
       :class="{ 'text-ink': attempt.phase === 'running' && zone === target }"
       :style="{ left: `${percentOf(wheel, zone)}%` }"
     >{{ zone === 0 ? 'Center' : `${SIDE_DEGREES}° ${zone > 0 ? 'right' : 'left'}` }}</span>
