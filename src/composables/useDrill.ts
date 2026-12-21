@@ -4,8 +4,8 @@ import { useWheel, type Wheel } from './useWheel.ts'
 import { isBetter, useRuns, type Scoring, type Trace } from './useRuns.ts'
 import { useFfb } from './useFfb.ts'
 
-const HOLD_BEFORE_COUNTDOWN_MS = 500
-const COUNTDOWN_MS = 3000
+export const HOLD_BEFORE_COUNTDOWN_MS = 500
+export const COUNTDOWN_MS = 3000
 const START_BUZZ_MS = 80
 
 export interface Step {
@@ -14,9 +14,10 @@ export interface Step {
 }
 
 export interface Attempt {
-  phase: 'ready' | 'countdown' | 'running' | 'result'
+  phase: 'ready' | 'countdown' | 'falseStart' | 'running' | 'result'
   startPose: number | null
   startedAt: number
+  countdownMs: number
   splits: number[]
   mark: number | null
   plan: Step[]
@@ -25,6 +26,8 @@ export interface Attempt {
 export interface DrillRules {
   plan(wheel: Wheel): Step[]
   startPose(wheel: Wheel): number | null
+  countdownMs(): number
+  falseStart(wheel: Wheel): boolean
   run(attempt: Attempt, wheel: Wheel, now: number): Attempt
   score(attempt: Attempt): number
 }
@@ -42,7 +45,7 @@ export interface DrillSpec {
   scoring: Scoring
 }
 
-const FRESH_ATTEMPT: Attempt = { phase: 'ready', startPose: null, startedAt: 0, splits: [], mark: null, plan: [] }
+const FRESH_ATTEMPT: Attempt = { phase: 'ready', startPose: null, startedAt: 0, countdownMs: COUNTDOWN_MS, splits: [], mark: null, plan: [] }
 
 const sumOf = (splits: number[]) => splits.reduce((sum, split) => sum + split, 0)
 export const totalTime = (attempt: Attempt) => Math.round(sumOf(attempt.splits))
@@ -57,12 +60,20 @@ function advanceAttempt(attempt: Attempt, rules: DrillRules, wheel: Wheel, now: 
     case 'ready':
     case 'countdown': {
       const pose = rules.startPose(wheel)
-      if (pose !== attempt.startPose) return { ...FRESH_ATTEMPT, startPose: pose, startedAt: now }
-      if (pose === null) return attempt
+      if (pose === null) return FRESH_ATTEMPT
+      if (pose !== attempt.startPose) return { ...FRESH_ATTEMPT, startPose: pose, startedAt: now, countdownMs: rules.countdownMs() }
+      if (rules.falseStart(wheel)) return { ...attempt, phase: 'falseStart' }
       const heldMs = now - attempt.startedAt
-      if (heldMs >= HOLD_BEFORE_COUNTDOWN_MS + COUNTDOWN_MS) return { ...FRESH_ATTEMPT, phase: 'running', startPose: pose, startedAt: now, plan: rules.plan(wheel) }
+      if (heldMs >= HOLD_BEFORE_COUNTDOWN_MS + attempt.countdownMs) return { ...FRESH_ATTEMPT, phase: 'running', startPose: pose, startedAt: now, plan: rules.plan(wheel) }
       if (heldMs >= HOLD_BEFORE_COUNTDOWN_MS) return { ...attempt, phase: 'countdown' }
       return attempt
+    }
+
+    case 'falseStart': {
+      if (rules.falseStart(wheel)) return attempt
+      const pose = rules.startPose(wheel)
+      if (pose === null) return FRESH_ATTEMPT
+      return { ...FRESH_ATTEMPT, phase: 'countdown', startPose: pose, startedAt: now - HOLD_BEFORE_COUNTDOWN_MS, countdownMs: rules.countdownMs() }
     }
 
     case 'running':
@@ -84,7 +95,7 @@ export function useDrill(drill: DrillSpec) {
   let trace: Trace = { t: [], x: [] }
 
   const msSinceStart = computed(() => Math.max(0, frameTime.value - attempt.value.startedAt))
-  const countdownDigit = computed(() => Math.ceil((HOLD_BEFORE_COUNTDOWN_MS + COUNTDOWN_MS - msSinceStart.value) / 1000))
+  const countdownDigit = computed(() => Math.ceil((HOLD_BEFORE_COUNTDOWN_MS + attempt.value.countdownMs - msSinceStart.value) / 1000))
 
   function reset() {
     attempt.value = FRESH_ATTEMPT

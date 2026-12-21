@@ -1,6 +1,6 @@
 <script lang="ts">
 import { computed, reactive, watch } from 'vue'
-import type { Attempt, DrillSpec } from '../../composables/useDrill.ts'
+import { COUNTDOWN_MS, type Attempt, type DrillSpec } from '../../composables/useDrill.ts'
 import { ZONE_DEGREES, isCentered } from '../../composables/holdZones.ts'
 import { degreesOf, useWheel, type Wheel } from '../../composables/useWheel.ts'
 import { useFfb } from '../../composables/useFfb.ts'
@@ -27,6 +27,8 @@ export const invaders: DrillSpec = {
   rules: {
     plan: () => [],
     startPose: (wheel) => (isCentered(wheel) ? 0 : null),
+    countdownMs: () => COUNTDOWN_MS,
+    falseStart: () => false,
     run(attempt, wheel, now) {
       if (attempt.mark === null) Object.assign(game, newGame())
       const elapsed = now - attempt.startedAt

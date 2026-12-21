@@ -1,6 +1,6 @@
 <script lang="ts">
 import { computed } from 'vue'
-import type { Attempt, DrillSpec } from '../../composables/useDrill.ts'
+import { COUNTDOWN_MS, type Attempt, type DrillSpec } from '../../composables/useDrill.ts'
 import { degreesOf, percentOf, type Wheel } from '../../composables/useWheel.ts'
 import { POINTS } from '../../composables/useRuns.ts'
 
@@ -29,6 +29,8 @@ export const tracking: DrillSpec = {
   rules: {
     plan: () => [],
     startPose: (wheel) => (isOnTrack(wheel, 0) ? 0 : null),
+    countdownMs: () => COUNTDOWN_MS,
+    falseStart: () => false,
     run(attempt, wheel, now) {
       const elapsed = Math.min(now - attempt.startedAt, TRACKING_MS)
       const frameMs = attempt.startedAt + elapsed - (attempt.mark ?? attempt.startedAt)

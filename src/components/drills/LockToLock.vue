@@ -1,6 +1,6 @@
 <script lang="ts">
 import { computed } from 'vue'
-import { split, totalTime, type Attempt, type DrillSpec } from '../../composables/useDrill.ts'
+import { COUNTDOWN_MS, split, totalTime, type Attempt, type DrillSpec } from '../../composables/useDrill.ts'
 import { degreesOf, percentOf, type Wheel } from '../../composables/useWheel.ts'
 import { TIME } from '../../composables/useRuns.ts'
 
@@ -21,7 +21,7 @@ const targetLockOf = (attempt: Attempt) =>
 export const lockToLock: DrillSpec = {
   id: 'lock-to-lock',
   icon: '/icons/lock-to-lock.svg',
-  name: 'Lock-to-Lock',
+  name: 'Lock to Lock',
   tag: '5 LOCKS',
   blurb: 'A spin or a tight hairpin needs the full wheel in an instant. This builds fast hands across the whole range. Swing from lock to lock.',
   prompt: 'Hold at either lock',
@@ -33,6 +33,8 @@ export const lockToLock: DrillSpec = {
   rules: {
     plan: () => [],
     startPose: (wheel) => lockSideOf(wheel.steering) || null,
+    countdownMs: () => COUNTDOWN_MS,
+    falseStart: () => false,
     run(attempt, wheel, now) {
       return lockSideOf(wheel.steering) === targetLockOf(attempt) ? split(attempt, now, LOCK_PASSES) : attempt
     },
