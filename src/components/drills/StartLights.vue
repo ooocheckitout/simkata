@@ -17,10 +17,10 @@ const TONES = {
   idle: { mark: 'bg-muted', fill: 'bg-ink/70' },
 }
 
-export const lightsOut: DrillSpec = {
-  id: 'lights-out',
-  icon: '/icons/lights-out.svg',
-  name: 'Lights Out',
+export const startLights: DrillSpec = {
+  id: 'start-lights',
+  icon: '/icons/start-lights.svg',
+  name: 'Start Lights',
   tag: 'REACTION',
   blurb: 'Race start reaction can gain a place by itself. Release the brake and floor the throttle when lights turn green.',
   prompt: 'Hold brake',
@@ -89,11 +89,11 @@ const pedals = computed(() => [
   box-shadow: inset 0 0 0 2px #23272d;
 }
 .lamp.red {
-  background: radial-gradient(circle at 35% 35%, #ff6b5e, #e10600 60%);
-  box-shadow: 0 0 24px rgb(225 6 0 / 0.7), inset 0 0 0 2px #ff3b2f;
+  background: #e10600;
+  box-shadow: 0 0 20px rgb(225 6 0 / 0.35);
 }
 .lamp.green {
-  background: radial-gradient(circle at 35% 35%, #8dffc4, #12c46b 60%);
-  box-shadow: 0 0 24px rgb(18 196 107 / 0.7), inset 0 0 0 2px #3ddc97;
+  background: #12c46b;
+  box-shadow: 0 0 20px rgb(18 196 107 / 0.35);
 }
 </style>
