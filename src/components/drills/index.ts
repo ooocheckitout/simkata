@@ -1,5 +1,7 @@
 import type { Component } from 'vue'
 import type { DrillSpec } from '../../composables/useDrill.ts'
+import LightsOut, { lightsOut } from './LightsOut.vue'
+import LightsOutDemo from './LightsOutDemo.vue'
 import LockToLock, { lockToLock } from './LockToLock.vue'
 import LockToLockDemo from './LockToLockDemo.vue'
 import SideToSide, { sideToSide } from './SideToSide.vue'
@@ -7,10 +9,11 @@ import SideToSideDemo from './SideToSideDemo.vue'
 import Tracking, { tracking } from './Tracking.vue'
 import TrackingDemo from './TrackingDemo.vue'
 
-export type Drill = DrillSpec & { bar: Component; demo: Component }
+export type Drill = DrillSpec & { bar: Component; demo: Component; start: 'digits' | 'lights' }
 
 export const DRILLS: Drill[] = [
-  { ...lockToLock, bar: LockToLock, demo: LockToLockDemo },
-  { ...sideToSide, bar: SideToSide, demo: SideToSideDemo },
-  { ...tracking, bar: Tracking, demo: TrackingDemo },
+  { ...lockToLock, bar: LockToLock, demo: LockToLockDemo, start: 'digits' },
+  { ...sideToSide, bar: SideToSide, demo: SideToSideDemo, start: 'digits' },
+  { ...tracking, bar: Tracking, demo: TrackingDemo, start: 'digits' },
+  { ...lightsOut, bar: LightsOut, demo: LightsOutDemo, start: 'lights' },
 ]

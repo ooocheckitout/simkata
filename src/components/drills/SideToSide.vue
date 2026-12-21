@@ -1,6 +1,6 @@
 <script lang="ts">
 import { computed, watch } from 'vue'
-import { totalTime, type Attempt, type DrillSpec } from '../../composables/useDrill.ts'
+import { COUNTDOWN_MS, totalTime, type Attempt, type DrillSpec } from '../../composables/useDrill.ts'
 import { ZONE_DEGREES, holdSteps, isCentered, settleAt, stepOf, stepsLeft } from '../../composables/holdZones.ts'
 import { degreesOf, percentOf, type Wheel } from '../../composables/useWheel.ts'
 import { useFfb } from '../../composables/useFfb.ts'
@@ -23,6 +23,8 @@ export const sideToSide: DrillSpec = {
   rules: {
     plan: () => Array.from({ length: SIDE_SWINGS }, (_, swing) => [settleAt(swing % 2 ? -SIDE_DEGREES : SIDE_DEGREES), settleAt(0)]).flat(),
     startPose: (wheel) => (isCentered(wheel) ? 0 : null),
+    countdownMs: () => COUNTDOWN_MS,
+    falseStart: () => false,
     run: holdSteps,
     score: totalTime,
   },

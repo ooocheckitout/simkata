@@ -22,6 +22,7 @@ const route = useRoute()
           <ArrowLeftIcon class="size-4" />
           Drills
         </RouterLink>
+        <div id="header-actions"></div>
       </div>
       <div v-if="authReady" class="flex items-center gap-3 text-sm">
         <template v-if="user">
