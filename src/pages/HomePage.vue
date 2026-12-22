@@ -25,28 +25,28 @@ function bestLabel(drill: Drill) {
 </script>
 
 <template>
-  <main class="mx-auto grid w-full max-w-[1280px] flex-1 grid-cols-1 items-start gap-10 px-5 pt-6 pb-16 sm:px-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-    <section class="flex flex-col gap-6" aria-labelledby="drills-title">
-      <h1 id="drills-title" class="flex h-12 items-center font-display text-[32px] font-semibold tracking-tight">Drills</h1>
-      <div class="overflow-hidden rounded-xl border border-line bg-panel">
+  <main class="mx-auto grid w-full max-w-[1280px] flex-1 grid-cols-1 items-start gap-8 px-5 pt-4 pb-4 sm:px-10 short:pt-1 short:pb-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-10 fit:min-h-0 fit:grid-rows-[minmax(0,1fr)] fit:items-stretch">
+    <section class="flex min-h-0 flex-col gap-4" aria-labelledby="drills-title">
+      <h1 id="drills-title" class="flex h-12 shrink-0 items-center font-display text-[32px] font-semibold tracking-tight">Drills</h1>
+      <div class="flex min-h-0 flex-col overflow-hidden rounded-xl border border-line bg-panel">
         <div class="grid grid-cols-[1fr_96px] gap-4 border-b border-line px-4 py-3 sm:grid-cols-[1fr_56px_110px] sm:px-6 font-mono text-xs tracking-[0.08em] text-muted">
           <span>NAME</span>
           <span class="hidden text-right sm:inline">RUNS</span>
           <span class="text-right">YOUR BEST</span>
         </div>
-        <ul>
+        <ul class="overflow-y-auto">
           <li v-for="drill in DRILLS" :key="drill.id" class="not-last:border-b not-last:border-[#23272D]">
             <button
               type="button"
-              class="relative grid w-full cursor-pointer grid-cols-[1fr_96px] items-center gap-4 px-4 py-4 sm:grid-cols-[1fr_56px_110px] sm:px-6 sm:py-5 text-left hover:bg-white/3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
+              class="relative grid w-full cursor-pointer grid-cols-[1fr_96px] items-center gap-4 px-4 py-1.5 sm:grid-cols-[1fr_56px_110px] sm:px-6 text-left hover:bg-white/3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
               :class="drill.id === selected.id ? 'bg-accent/10' : ''"
               :aria-pressed="drill.id === selected.id"
               @click="selected = drill"
             >
               <span v-if="drill.id === selected.id" class="absolute inset-y-0 left-0 w-1 bg-accent"></span>
               <span class="flex min-w-0 items-center gap-4">
-                <span class="flex size-11 shrink-0 items-center justify-center rounded-lg bg-[#111316]">
-                  <img :src="drill.icon" alt="" class="size-8" />
+                <span class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[#111316]">
+                  <img :src="drill.icon" alt="" class="size-7" />
                 </span>
                 <span class="truncate font-medium">{{ drill.name }}</span>
               </span>
@@ -58,8 +58,8 @@ function bestLabel(drill: Drill) {
       </div>
     </section>
 
-    <section class="flex flex-col gap-6" aria-labelledby="drill-title">
-      <div class="flex h-12 items-center justify-between gap-4">
+    <section class="flex min-h-0 flex-col gap-4" aria-labelledby="drill-title">
+      <div class="flex h-12 shrink-0 items-center justify-between gap-4">
         <h2 id="drill-title" class="truncate font-display text-[32px] font-semibold tracking-tight">{{ selected.name }}</h2>
         <button
           type="button"
@@ -70,17 +70,12 @@ function bestLabel(drill: Drill) {
           Start
         </button>
       </div>
-      <div class="flex flex-col gap-4 rounded-xl border border-line bg-panel p-4 sm:p-6">
-        <component :is="selected.demo" class="border-b border-[#23272D] pb-5" />
-        <div class="grid">
-          <p
-            v-for="drill in DRILLS"
-            :key="drill.id"
-            class="col-start-1 row-start-1 text-[17px] leading-relaxed text-soft"
-            :class="drill.id === selected.id ? '' : 'invisible'"
-          >{{ drill.blurb }}</p>
-        </div>
-        <span class="w-fit rounded-full border border-line px-3 py-1 font-mono text-xs text-muted">{{ selected.tag }}</span>
+      <div class="flex shrink-0 flex-col gap-4 rounded-xl border border-line bg-panel p-4 sm:px-6">
+        <component :is="selected.demo" class="border-b border-[#23272D] pb-4" />
+        <p class="leading-relaxed text-soft">
+          <span class="mr-2 rounded-full border border-line px-2.5 py-0.5 font-mono text-xs text-muted">{{ selected.tag }}</span>
+          {{ selected.blurb }}
+        </p>
       </div>
       <Leaderboard :key="selected.id" :drill="selected" />
     </section>

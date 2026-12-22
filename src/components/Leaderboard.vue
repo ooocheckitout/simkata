@@ -25,7 +25,7 @@ const isMe = (uid: string) => uid === user.value?.uid
 </script>
 
 <template>
-  <div class="overflow-hidden rounded-xl border border-line bg-panel" role="region" aria-label="Leaderboard">
+  <div class="flex min-h-0 flex-col overflow-hidden rounded-xl border border-line bg-panel" role="region" aria-label="Leaderboard">
     <div class="grid grid-cols-[28px_1fr_88px] gap-3 border-b border-line px-4 py-3 sm:gap-4 sm:px-6 font-mono text-xs tracking-[0.08em] text-muted sm:grid-cols-[48px_1fr_140px_110px]">
       <span>RANK</span>
       <span>DRIVER</span>
@@ -34,11 +34,11 @@ const isMe = (uid: string) => uid === user.value?.uid
     </div>
     <p v-if="!rows" class="px-4 py-4.5 sm:px-6 leading-6 text-muted">Loading…</p>
     <p v-else-if="!rows.length" class="px-4 py-4.5 sm:px-6 leading-6 text-soft">No scores yet. Set the first one.</p>
-    <ol v-else class="max-h-[560px] overflow-y-auto">
+    <ol v-else class="max-h-[560px] overflow-y-auto fit:max-h-none">
       <li
         v-for="(row, rank) in rows"
         :key="row.uid"
-        class="grid grid-cols-[28px_1fr_88px] items-center gap-3 px-4 py-3.5 sm:gap-4 sm:px-6 not-last:border-b not-last:border-[#23272D] sm:grid-cols-[48px_1fr_140px_110px]"
+        class="grid grid-cols-[28px_1fr_88px] items-center gap-3 px-4 py-2 sm:gap-4 sm:px-6 not-last:border-b not-last:border-[#23272D] sm:grid-cols-[48px_1fr_140px_110px]"
         :class="isMe(row.uid) ? 'bg-accent/10' : ''"
       >
         <span class="font-mono" :class="rank < 3 ? 'text-accent' : 'text-muted'">{{ rank + 1 }}</span>

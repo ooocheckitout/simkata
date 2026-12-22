@@ -11,7 +11,7 @@
           <div class="absolute bottom-1.5 left-0 size-0 -translate-x-1/2 border-x-[7px] border-b-[12px] border-x-transparent border-b-accent"></div>
         </div>
       </div>
-      <div class="flex justify-between font-mono text-[11px] tracking-[0.08em] text-muted">
+      <div class="flex justify-between gap-3 font-mono text-[11px] tracking-[0.08em] text-muted">
         <span>STEER</span>
         <span class="text-accent">THROTTLE FIRES</span>
         <span>BRAKE SHIELDS</span>

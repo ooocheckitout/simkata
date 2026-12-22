@@ -9,7 +9,7 @@ const route = useRoute()
 </script>
 
 <template>
-  <div class="flex flex-col" :class="route.meta.fitsScreen ? 'h-[calc(100dvh/var(--zoom))]' : 'min-h-[calc(100dvh/var(--zoom))]'">
+  <div class="flex flex-col" :class="[route.meta.fitsScreen ? 'h-[calc(100dvh/var(--zoom))]' : 'min-h-[calc(100dvh/var(--zoom))]', route.meta.fitsWideScreen && 'fit:h-[calc(100dvh/var(--zoom))]']">
     <header class="relative flex min-h-20 shrink-0 flex-wrap items-center justify-between gap-4 px-5 py-4 sm:px-10 short:min-h-14 short:py-2">
       <div id="header-center" class="absolute left-1/2 hidden -translate-x-1/2 lg:block"></div>
       <div class="flex items-center gap-3 sm:gap-6">

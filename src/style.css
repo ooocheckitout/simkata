@@ -19,6 +19,10 @@
   &:is(main:has(.tall-board), main:has(.tall-board) *) { @slot; }
 }
 
+@custom-variant fit {
+  @media (min-width: 1024px) and (min-height: 600px) { @slot; }
+}
+
 .board {
   container-type: size;
   flex: 1;

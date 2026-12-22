@@ -10,7 +10,7 @@ import { DRILLS } from './components/drills/index.ts'
 const router = createRouter({
   history: createWebHistory(),
   routes: [
-    { path: '/', component: HomePage },
+    { path: '/', component: HomePage, meta: { fitsWideScreen: true } },
     ...DRILLS.map((drill) => ({ path: `/drills/${drill.id}`, component: DrillPage, props: { drill }, meta: { fitsScreen: true } })),
     { path: '/identify', component: IdentifyPage },
     { path: '/:rest(.*)*', redirect: '/' },
