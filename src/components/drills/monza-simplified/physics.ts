@@ -20,7 +20,8 @@ const CRASH_FRICTION = 280
 const CRASH_SPIN_LOSS = 3
 const BARRIER_INSET = 30
 const RESPAWN_MS = 1000
-const HALF_TRACK_WIDTH = 10
+const PIN_TO_REAR_TIRES = 31
+const HALF_TRACK_WIDTH = 12
 
 const vec = (x: number, y: number): Vec => ({ x, y })
 const along = (angle: number) => vec(Math.cos(angle), Math.sin(angle))
@@ -115,6 +116,6 @@ export function rearWheelsOf(car: Car) {
   const pose = poseOf(car)
   const b = along(car.yaw)
   const nb = across(car.yaw)
-  const axle = vec(pose.x - PIN_TO_REAR * b.x, pose.y - PIN_TO_REAR * b.y)
+  const axle = vec(pose.x - PIN_TO_REAR_TIRES * b.x, pose.y - PIN_TO_REAR_TIRES * b.y)
   return [-1, 1].map((side) => vec(axle.x + side * HALF_TRACK_WIDTH * nb.x, axle.y + side * HALF_TRACK_WIDTH * nb.y))
 }

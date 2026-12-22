@@ -14,7 +14,10 @@
   --font-mono: "JetBrains Mono", monospace;
 }
 
-@custom-variant short (@media (max-height: 800px));
+@custom-variant short {
+  @media (max-height: 800px) { @slot; }
+  &:is(main:has(.tall-board), main:has(.tall-board) *) { @slot; }
+}
 
 .board {
   container-type: size;

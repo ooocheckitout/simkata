@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import MonzaSimplifiedCar from './MonzaSimplifiedCar.vue'
 import MonzaSimplifiedMap from './MonzaSimplifiedMap.vue'
 import { PATH, VIEW_BOX } from './track.ts'
 </script>
@@ -7,8 +8,10 @@ import { PATH, VIEW_BOX } from './track.ts'
   <div role="img" aria-label="Animation: a slot car laps the Monza track.">
     <svg class="mx-auto block max-h-60" :viewBox="VIEW_BOX" aria-hidden="true">
       <MonzaSimplifiedMap />
-      <g class="car" :style="{ offsetPath: `path('${PATH}')` }">
-        <image href="/icons/slot-car.svg" x="-42" y="-12" width="48" height="24" />
+      <g class="drop-shadow-[2.5px_4px_1px_rgb(0_0_0/0.6)]">
+        <g class="car" :style="{ offsetPath: `path('${PATH}')` }">
+          <MonzaSimplifiedCar />
+        </g>
       </g>
     </svg>
   </div>

@@ -1,6 +1,6 @@
 export const ARENA = { width: 1340, height: 700 }
 export const VIEW_BOX = `0 0 ${ARENA.width} ${ARENA.height}`
-export const ROAD_WIDTH = 50
+export const ROAD_WIDTH = 54
 export const EDGE_WIDTH = 4
 const KERB_OFFSET = (ROAD_WIDTH + EDGE_WIDTH) / 2
 const KERB_FROM_RADIANS = 0.6

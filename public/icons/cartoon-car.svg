@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 76">
+  <defs>
+    <g id="side" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M91 14 V28" stroke="#0B0C0E" stroke-width="6" />
+      <path d="M91 14 V28" stroke="#A3A9B1" stroke-width="2.5" />
+      <rect x="11" y="1.5" width="33" height="21" rx="7" fill="#4A5059" stroke="#0B0C0E" stroke-width="2.5" />
+      <path d="M18 7 V18 M24.5 7 V18 M31 7 V18 M37.5 7 V18" stroke="#24262B" stroke-width="2.5" />
+      <path d="M17 5 H38" stroke="#C4C6CC" stroke-width="2.5" />
+      <rect x="79" y="5.5" width="24" height="15" rx="5.5" fill="#4A5059" stroke="#0B0C0E" stroke-width="2.5" />
+      <path d="M85.5 11 V16 M91 11 V16 M96.5 11 V16" stroke="#24262B" stroke-width="2.5" />
+      <path d="M85 9 H97" stroke="#C4C6CC" stroke-width="2.5" />
+    </g>
+    <g id="trim" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20 19 H39 Q53 19 61 24" fill="none" stroke="#C4C6CC" stroke-width="3" />
+      <path d="M17 28 H25 M17 33 H25" stroke="#8A9099" stroke-width="2.5" />
+      <circle cx="101" cy="28.5" r="5.5" fill="#FFD3B0" stroke="#0B0C0E" stroke-width="2" />
+      <circle cx="102.5" cy="27" r="1.8" fill="white" />
+    </g>
+  </defs>
+  <use href="#side" />
+  <use href="#side" transform="matrix(1 0 0 -1 0 76)" />
+  <path d="M109 7 Q119 9 119 38 Q119 67 109 69 Q105 69 106 64 Q109 52 109 38 Q109 24 106 12 Q105 7 109 7 Z" fill="#FF7A1A" stroke="#0B0C0E" stroke-width="2.5" stroke-linejoin="round" />
+  <path d="M16 13 H40 Q55 13 64 19.5 Q74 25 86 23 Q112 21 113 38 Q112 55 86 53 Q74 51 64 56.5 Q55 63 40 63 H16 Q6 63 6 53 V23 Q6 13 16 13 Z" fill="#F4F4F5" stroke="#0B0C0E" stroke-width="2.5" stroke-linejoin="round" />
+  <use href="#trim" />
+  <use href="#trim" transform="matrix(1 0 0 -1 0 76)" />
+  <path d="M80 30 L95 38 L80 46 L84 38 Z" fill="#FF7A1A" stroke="#FF7A1A" stroke-width="2.5" stroke-linejoin="round" />
+  <rect x="29" y="21" width="47" height="34" rx="17" fill="#0B0C0E" />
+  <path d="M68 29 Q72 32 72 38 Q72 44 68 47" fill="none" stroke="#A3A9B1" stroke-width="3" stroke-linecap="round" />
+  <circle cx="48" cy="38" r="15" fill="#FF7A1A" />
+  <path d="M33.2 35 H52 V41 H33.2 Q32.8 38 33.2 35 Z" fill="#F4F4F5" />
+  <path d="M53 25 Q64 28 64 38 Q64 48 53 51 Q57 38 53 25 Z" fill="#111316" stroke="#0B0C0E" stroke-width="1.5" />
+  <path d="M59.5 31.5 Q61 34 61 37.5" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" />
+  <path d="M39 30 Q42 26.5 46.5 26.5" fill="none" stroke="#FFD3B0" stroke-width="2.5" stroke-linecap="round" />
+  <rect x="1.5" y="8" width="11" height="60" rx="4" fill="#F4F4F5" stroke="#0B0C0E" stroke-width="2.5" />
+  <path d="M5 21 V55" stroke="#C4C6CC" stroke-width="2.5" stroke-linecap="round" />
+  <path d="M2.7 16 V11 Q3 9.2 5 9.2 H9 Q11.3 9.2 11.3 11.5 V16 Z M2.7 60 V65 Q3 66.8 5 66.8 H9 Q11.3 66.8 11.3 64.5 V60 Z" fill="#FF7A1A" />
+</svg>
