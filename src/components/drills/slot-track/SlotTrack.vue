@@ -4,11 +4,11 @@ import { COUNTDOWN_MS, split, totalTime, type Attempt, type DrillSpec } from '..
 import type { Wheel } from '../../../composables/useWheel.ts'
 import { TIME } from '../../../composables/useRuns.ts'
 import { useFfb } from '../../../composables/useFfb.ts'
-import MonzaSimplifiedCar from './MonzaSimplifiedCar.vue'
-import MonzaSimplifiedMap from './MonzaSimplifiedMap.vue'
-import MonzaSimplifiedTireMarks from './MonzaSimplifiedTireMarks.vue'
+import SlotTrackCar from './SlotTrackCar.vue'
+import SlotTrackMap from './SlotTrackMap.vue'
+import SlotTrackTireMarks from './SlotTrackTireMarks.vue'
 import { drive, parkedAt, poseOf, type Car } from './physics.ts'
-import { SAMPLES, VIEW_BOX } from './track.ts'
+import { TRACKS, VIEW_BOX, type Track } from './track.ts'
 
 const THROTTLE_ON = 0.05
 const MAX_FRAME_S = 0.05
@@ -17,42 +17,44 @@ const RUMBLE_PER_SLIP = 0.25
 const MAX_RUMBLE = 0.3
 const DESLOT_THUD_MS = 180
 
-const car = shallowRef<Car>(parkedAt(0))
+const car = shallowRef<Car>(parkedAt(TRACKS[0]!, 0))
 
-export const monzaSimplified: DrillSpec = {
-  id: 'slot-track-monza-new-simplified',
-  icon: '/icons/slot-track.svg',
-  name: 'Monza New Simplified',
-  tag: '1 LAP',
-  blurb: 'Throttle control decides corner speed. Drive one lap on the throttle alone: push too hard and the tail slides, then the car deslots.',
-  prompt: 'Hold the throttle',
-  hold: 'KEEP HOLDING',
-  progress: () => '',
-  rules: {
-    plan: () => [],
-    startPose: (wheel) => (wheel.throttle >= THROTTLE_ON ? 0 : null),
-    countdownMs: () => COUNTDOWN_MS,
-    falseStart: () => false,
-    run(attempt, wheel, now) {
-      const dt = attempt.mark === null ? 0 : Math.min(MAX_FRAME_S, (now - attempt.mark) / 1000)
-      car.value = drive(attempt.mark === null ? parkedAt(0) : car.value, wheel.throttle, dt)
-      return car.value.s >= SAMPLES.length ? split(attempt, now, 1) : { ...attempt, mark: now }
+export function slotTrackOn(track: Track): DrillSpec {
+  return {
+    id: track.id,
+    icon: '/icons/slot-track.svg',
+    name: track.name,
+    tag: '1 LAP',
+    blurb: 'Throttle control decides corner speed. Drive one lap on the throttle alone: push too hard and the tail slides, then the car deslots.',
+    prompt: 'Hold the throttle',
+    hold: 'KEEP HOLDING',
+    progress: () => '',
+    rules: {
+      plan: () => [],
+      startPose: (wheel) => (wheel.throttle >= THROTTLE_ON ? 0 : null),
+      countdownMs: () => COUNTDOWN_MS,
+      falseStart: () => false,
+      run(attempt, wheel, now) {
+        const dt = attempt.mark === null ? 0 : Math.min(MAX_FRAME_S, (now - attempt.mark) / 1000)
+        car.value = drive(track, attempt.mark === null ? parkedAt(track, 0) : car.value, wheel.throttle, dt)
+        return car.value.s >= track.samples.length ? split(attempt, now, 1) : { ...attempt, mark: now }
+      },
+      score: totalTime,
     },
-    score: totalTime,
-  },
-  scoring: TIME,
+    scoring: TIME,
+  }
 }
 </script>
 
 <script setup lang="ts">
-const props = defineProps<{ attempt: Attempt; wheel: Wheel; ms: number }>()
+const props = defineProps<{ attempt: Attempt; wheel: Wheel; ms: number; track: Track }>()
 
-const parked = parkedAt(0)
+const parked = parkedAt(props.track, 0)
 const { setForce, vibrate } = useFfb()
 
 const running = computed(() => props.attempt.mark !== null)
 const shown = computed(() => (running.value ? car.value : parked))
-const pose = computed(() => poseOf(shown.value))
+const pose = computed(() => poseOf(props.track, shown.value))
 const deslotted = computed(() => running.value && car.value.free !== null)
 
 let rumbleSign = 1
@@ -76,13 +78,13 @@ onUnmounted(() => setForce(0))
 
 <template>
   <div class="board tall-board">
-    <svg class="block size-full rounded-3xl border border-line bg-[#111316]" :viewBox="VIEW_BOX" role="img" :aria-label="deslotted ? 'Car deslotted' : 'Monza slot track with car'">
-      <MonzaSimplifiedMap>
-        <MonzaSimplifiedTireMarks :key="attempt.startedAt" :car="shown" />
-      </MonzaSimplifiedMap>
+    <svg class="block size-full rounded-3xl border border-line bg-[#111316]" :viewBox="VIEW_BOX" role="img" :aria-label="deslotted ? 'Car deslotted' : `${track.name} slot track with car`">
+      <SlotTrackMap :track="track">
+        <SlotTrackTireMarks :key="attempt.startedAt" :track="track" :car="shown" />
+      </SlotTrackMap>
       <g class="drop-shadow-[2.5px_4px_1px_rgb(0_0_0/0.6)]">
         <g :transform="`translate(${pose.x} ${pose.y}) rotate(${pose.degrees})`">
-          <MonzaSimplifiedCar />
+          <SlotTrackCar />
         </g>
       </g>
     </svg>

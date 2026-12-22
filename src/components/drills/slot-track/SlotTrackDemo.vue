@@ -1,7 +1,7 @@
 <script setup lang="ts">
+import SlotTrackCar from './SlotTrackCar.vue'
 import SlotTrackMap from './SlotTrackMap.vue'
-import { layOut, VIEW_BOX } from '../../composables/slotTrack.ts'
-import type { Track } from '../../composables/slotTracks.ts'
+import { VIEW_BOX, type Track } from './track.ts'
 
 defineProps<{ track: Track }>()
 </script>
@@ -10,8 +10,10 @@ defineProps<{ track: Track }>()
   <div role="img" :aria-label="`Animation: a slot car laps the ${track.name} track.`">
     <svg class="mx-auto block max-h-60" :viewBox="VIEW_BOX" aria-hidden="true">
       <SlotTrackMap :track="track" />
-      <g class="car" :style="{ offsetPath: `path('${layOut(track).path}')` }">
-        <image href="/icons/slot-car.svg" x="-42" y="-12" width="48" height="24" />
+      <g class="drop-shadow-[2.5px_4px_1px_rgb(0_0_0/0.6)]">
+        <g class="car" :style="{ offsetPath: `path('${track.path}')` }">
+          <SlotTrackCar />
+        </g>
       </g>
     </svg>
   </div>

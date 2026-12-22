@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { shallowRef, watch } from 'vue'
 import { rearWheelsOf, type Car } from './physics.ts'
-import type { Vec } from './track.ts'
+import type { Track, Vec } from './track.ts'
 
 const MARK_FROM_SLIP = 0.75
 const MARK_FULL_AT_SLIP = 1.2
@@ -10,11 +10,11 @@ const MARK_WIDTH = 6
 const MARK_DARKNESS = 0.7
 const MARK_FADE_MS = 4000
 
-const props = defineProps<{ car: Car }>()
+const props = defineProps<{ track: Track; car: Car }>()
 
 type Mark = { from: Vec; to: Vec; strength: number; at: number }
 const marks = shallowRef<Mark[]>([])
-let lastMarked = rearWheelsOf(props.car)
+let lastMarked = rearWheelsOf(props.track, props.car)
 
 function layMarks(from: Vec, to: Vec, strength: number, at: number): Mark[] {
   const distance = Math.hypot(to.x - from.x, to.y - from.y)
@@ -27,7 +27,7 @@ function layMarks(from: Vec, to: Vec, strength: number, at: number): Mark[] {
 
 watch(() => props.car, (car) => {
   const at = performance.now()
-  const wheels = rearWheelsOf(car)
+  const wheels = rearWheelsOf(props.track, car)
   const strength = Math.min(1, (car.rearSlip - MARK_FROM_SLIP) / (MARK_FULL_AT_SLIP - MARK_FROM_SLIP))
   const laid = wheels.map((wheel, side) => (strength > 0 ? layMarks(lastMarked[side]!, wheel, strength, at) : []))
   lastMarked = wheels.map((wheel, side) => (strength > 0 ? (laid[side]!.at(-1)?.to ?? lastMarked[side]!) : wheel))
