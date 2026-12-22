@@ -6,12 +6,15 @@ import UnsupportedWheel from '../components/UnsupportedWheel.vue'
 import SignInDialog from '../components/SignInDialog.vue'
 import { useWheel } from '../composables/useWheel.ts'
 import { useAuth } from '../composables/useAuth.ts'
+import { selectedDrill } from '../composables/selectedDrill.ts'
 
-defineProps<{ drill: Drill }>()
+const props = defineProps<{ drill: Drill }>()
 
 const router = useRouter()
 const { wheel, unsupportedPad } = useWheel()
 const { user, authReady } = useAuth()
+
+selectedDrill.value = props.drill
 </script>
 
 <template>

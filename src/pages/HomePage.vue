@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { shallowRef } from 'vue'
 import { useRouter } from 'vue-router'
 import { DRILLS } from '../components/drills/index.ts'
 import Leaderboard from '../components/Leaderboard.vue'
@@ -7,11 +6,11 @@ import PlayIcon from '../components/icons/PlayIcon.vue'
 import { formatScore, useRuns } from '../composables/useRuns.ts'
 import type { Drill } from '../components/drills/index.ts'
 import { useFfb } from '../composables/useFfb.ts'
+import { selectedDrill as selected } from '../composables/selectedDrill.ts'
 
 const router = useRouter()
 const { runsOnCurrentWheel, bestOnCurrentWheel } = useRuns()
 const { enable: enableFfb } = useFfb()
-const selected = shallowRef(DRILLS[0])
 
 async function start() {
   await enableFfb()
