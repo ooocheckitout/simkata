@@ -64,7 +64,7 @@ const pedals = computed(() => [
   <div class="contents">
     <div class="flex gap-2 sm:gap-4" role="img" :aria-label="green ? 'Lights green' : `${lit} of ${LIGHTS} red lights on`">
       <span v-for="light in LIGHTS" :key="light" class="flex flex-col gap-2 rounded-2xl border border-line bg-[#111316] p-2.5 sm:gap-3 sm:p-3.5">
-        <span v-for="lamp in 2" :key="lamp" class="lamp size-9 rounded-full sm:size-16" :class="green ? 'green' : { red: light <= lit }"></span>
+        <span v-for="lamp in 2" :key="lamp" class="lamp size-9 rounded-full sm:size-16 short:sm:size-11" :class="green ? 'green' : { red: light <= lit }"></span>
       </span>
     </div>
     <div class="flex gap-4 self-start">

@@ -23,8 +23,8 @@ test('complete lock-to-lock drill', async ({ page }) => {
   await page.getByText('No scores yet').waitFor()
   await screenshot('1-home')
 
-  await page.getByRole('button', { name: 'Lock-to-Lock' }).click()
-  await page.getByRole('button', { name: 'Start' }).click()
+  await page.getByRole('button', { name: 'Lock to Lock' }).click()
+  await page.getByRole('button', { name: 'Start', exact: true }).click()
   await page.getByText('Sign in to start').waitFor()
   await screenshot('2-sign-in')
   const popupOpened = page.waitForEvent('popup')

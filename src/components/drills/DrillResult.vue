@@ -16,15 +16,15 @@ const clockTime = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: 
 </script>
 
 <template>
-  <div class="flex w-full max-w-[880px] flex-col gap-6">
+  <div class="flex w-full max-w-[880px] flex-col gap-6 short:gap-4">
     <div class="flex flex-wrap justify-center gap-3">
       <button type="button" class="min-h-12 cursor-pointer rounded-[10px] bg-accent px-6 font-medium text-[#1A0E05] hover:bg-[#FF8F3D]" @click="$emit('again')">
         Run again
       </button>
       <RouterLink to="/" class="flex min-h-12 items-center rounded-[10px] border border-line px-6 hover:border-ink">All drills</RouterLink>
     </div>
-    <section class="grid gap-6 rounded-2xl border border-line bg-panel p-6 sm:grid-cols-2">
-      <div class="flex flex-col gap-4">
+    <section class="grid gap-6 rounded-2xl border border-line bg-panel p-6 sm:grid-cols-2 short:p-4">
+      <div class="flex flex-col gap-4 short:max-sm:hidden">
         <div class="flex items-baseline justify-between">
           <h2 class="font-display text-xl font-semibold">{{ recentRuns.length > 1 ? `Last ${recentRuns.length} runs` : 'Last run' }}</h2>
           <span class="text-[13px] text-muted">{{ drill.scoring.caption }}</span>

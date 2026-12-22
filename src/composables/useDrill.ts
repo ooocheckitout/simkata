@@ -92,7 +92,7 @@ export function useDrill(drill: DrillSpec) {
 
   const attempt = ref<Attempt>(FRESH_ATTEMPT)
   const isNewBest = ref(false)
-  let trace: Trace = { t: [], x: [] }
+  let trace: Trace = { t: [], x: [], throttle: [] }
 
   const msSinceStart = computed(() => Math.max(0, frameTime.value - attempt.value.startedAt))
   const countdownDigit = computed(() => Math.ceil((HOLD_BEFORE_COUNTDOWN_MS + attempt.value.countdownMs - msSinceStart.value) / 1000))
@@ -108,12 +108,13 @@ export function useDrill(drill: DrillSpec) {
     if (!wheel.value || !user.value) return
     const next = advanceAttempt(attempt.value, drill.rules, wheel.value, now)
     if (next.phase === 'running' && attempt.value.phase !== 'running') {
-      trace = { t: [], x: [] }
+      trace = { t: [], x: [], throttle: [] }
       vibrate(START_BUZZ_MS)
     }
     if (next.phase === 'running' || attempt.value.phase === 'running') {
       trace.t.push(Math.round(now - next.startedAt))
       trace.x.push(Math.round(wheel.value.steering * 32767))
+      trace.throttle.push(Math.round(wheel.value.throttle * 10000))
     }
     if (attempt.value.phase === 'running' && next.phase === 'result') {
       const previousBest = bestOnCurrentWheel(drill)

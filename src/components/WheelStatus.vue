@@ -15,7 +15,7 @@ const wheelStatus = computed(() => {
 </script>
 
 <template>
-  <div class="pointer-events-none sticky bottom-0 flex h-20 shrink-0 items-center justify-center px-10">
+  <div class="pointer-events-none sticky bottom-0 flex h-20 shrink-0 short:h-12 items-center justify-center px-10">
     <div class="pointer-events-auto flex items-center gap-2 rounded-full border border-line bg-bg py-2 pl-3.5 text-sm" :class="wheel ? 'pr-1.5 text-ink' : 'pr-3.5 text-soft'" role="status">
       <span class="size-2 rounded-full" :class="wheelStatus.dot"></span>
       {{ wheelStatus.label }}

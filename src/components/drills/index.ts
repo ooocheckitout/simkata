@@ -1,4 +1,4 @@
-import type { Component } from 'vue'
+import { h, type Component } from 'vue'
 import type { DrillSpec } from '../../composables/useDrill.ts'
 import StartLights, { startLights } from './StartLights.vue'
 import StartLightsDemo from './StartLightsDemo.vue'
@@ -10,8 +10,18 @@ import SideToSide, { sideToSide } from './SideToSide.vue'
 import SideToSideDemo from './SideToSideDemo.vue'
 import Tracking, { tracking } from './Tracking.vue'
 import TrackingDemo from './TrackingDemo.vue'
+import SlotTrack, { slotTrackOn } from './SlotTrack.vue'
+import SlotTrackDemo from './SlotTrackDemo.vue'
+import { TRACKS } from '../../composables/slotTracks.ts'
 
 export type Drill = DrillSpec & { bar: Component; demo: Component; start: 'digits' | 'lights' }
+
+const slotTracks: Drill[] = TRACKS.map((track) => ({
+  ...slotTrackOn(track),
+  bar: (props) => h(SlotTrack, { ...props, track }),
+  demo: () => h(SlotTrackDemo, { track }),
+  start: 'digits',
+}))
 
 export const DRILLS: Drill[] = [
   { ...lockToLock, bar: LockToLock, demo: LockToLockDemo, start: 'digits' },
@@ -19,4 +29,5 @@ export const DRILLS: Drill[] = [
   { ...tracking, bar: Tracking, demo: TrackingDemo, start: 'digits' },
   { ...startLights, bar: StartLights, demo: StartLightsDemo, start: 'lights' },
   { ...invaders, bar: Invaders, demo: InvadersDemo, start: 'digits' },
+  ...slotTracks,
 ]

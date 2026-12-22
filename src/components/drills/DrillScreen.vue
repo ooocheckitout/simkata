@@ -45,23 +45,23 @@ const eyebrow = computed(() => {
       <span class="hidden sm:inline">Restart</span>
     </button>
   </Teleport>
-  <main class="flex-1 gap-10 px-5 py-4 sm:px-10" :class="centered ? 'grid grid-rows-[1fr_auto_1fr] justify-items-center' : 'flex flex-col items-center justify-center'">
-    <div class="flex w-full shrink-0 flex-col gap-2 self-end text-center" :class="{ 'h-[150px] sm:h-[188px]': !centered }">
+  <main class="min-h-0 flex-1 gap-10 px-5 py-4 sm:px-10 short:gap-4 short:py-2" :class="centered ? 'grid grid-rows-[1fr_auto_1fr] justify-items-center' : 'flex flex-col items-center justify-center'">
+    <div class="flex w-full shrink-0 flex-col gap-2 self-end text-center" :class="{ 'h-[150px] sm:h-[188px] short:h-24': !centered }">
       <div class="font-mono text-sm tracking-[0.08em] text-accent">{{ eyebrow }}</div>
       <div class="flex flex-1 items-center">
-        <h1 v-if="attempt.phase === 'ready'" class="w-full font-display text-[44px] sm:text-[56px] leading-[1.05] font-semibold tracking-[-0.03em]">{{ drill.prompt }}</h1>
-        <h1 v-else-if="attempt.phase === 'falseStart'" class="w-full font-display text-[44px] sm:text-[56px] leading-[1.05] font-semibold tracking-[-0.03em] text-[#ff3b2f]">False start</h1>
-        <h1 v-else-if="drill.start === 'lights' && attempt.phase !== 'result'" class="w-full font-display text-[44px] sm:text-[56px] leading-[1.05] font-semibold tracking-[-0.03em]">{{ attempt.phase === 'running' ? drill.progress(attempt, msSinceStart) : drill.hold }}</h1>
-        <h1 v-else-if="attempt.phase === 'countdown'" class="w-full font-mono text-[112px] leading-none font-medium text-accent sm:text-[160px]">{{ countdownDigit }}</h1>
-        <h1 v-else class="w-full font-mono text-[72px] leading-none font-medium tracking-[-0.04em] tabular-nums sm:text-[160px]">
-          {{ drill.scoring.value(shownScore) }}<span class="text-[32px] text-muted sm:text-[56px]">{{ ` ${drill.scoring.unit}` }}</span>
+        <h1 v-if="attempt.phase === 'ready'" class="w-full font-display text-[44px] sm:text-[56px] short:text-[40px] leading-[1.05] font-semibold tracking-[-0.03em]">{{ drill.prompt }}</h1>
+        <h1 v-else-if="attempt.phase === 'falseStart'" class="w-full font-display text-[44px] sm:text-[56px] short:text-[40px] leading-[1.05] font-semibold tracking-[-0.03em] text-[#ff3b2f]">False start</h1>
+        <h1 v-else-if="drill.start === 'lights' && attempt.phase !== 'result'" class="w-full font-display text-[44px] sm:text-[56px] short:text-[40px] leading-[1.05] font-semibold tracking-[-0.03em]">{{ attempt.phase === 'running' ? drill.progress(attempt, msSinceStart) : drill.hold }}</h1>
+        <h1 v-else-if="attempt.phase === 'countdown'" class="w-full font-mono text-[112px] leading-none font-medium text-accent sm:text-[160px] short:text-[72px]">{{ countdownDigit }}</h1>
+        <h1 v-else class="w-full font-mono text-[72px] leading-none font-medium tracking-[-0.04em] tabular-nums sm:text-[160px] short:text-[72px]">
+          {{ drill.scoring.value(shownScore) }}<span class="text-[32px] text-muted sm:text-[56px] short:text-[32px]">{{ ` ${drill.scoring.unit}` }}</span>
         </h1>
       </div>
     </div>
 
     <DrillResult v-if="attempt.phase === 'result'" :drill="drill" @again="reset" />
 
-    <div v-else :class="centered ? 'contents' : 'flex w-full max-w-[880px] flex-col gap-3'">
+    <div v-else :class="centered ? 'contents' : 'flex min-h-0 w-full max-w-[880px] flex-col gap-3 has-[.board]:max-w-[1280px] has-[.board]:flex-1'">
       <component :is="drill.bar" v-if="wheel" :attempt="attempt" :wheel="wheel" :ms="msSinceStart" />
       <div v-else class="h-14 rounded-xl border border-line bg-panel opacity-40"></div>
     </div>

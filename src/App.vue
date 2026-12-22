@@ -9,8 +9,8 @@ const route = useRoute()
 </script>
 
 <template>
-  <div class="flex min-h-[calc(100dvh/var(--zoom))] flex-col">
-    <header class="relative flex min-h-20 flex-wrap items-center justify-between gap-4 px-5 py-4 sm:px-10">
+  <div class="flex flex-col" :class="route.meta.fitsScreen ? 'h-[calc(100dvh/var(--zoom))]' : 'min-h-[calc(100dvh/var(--zoom))]'">
+    <header class="relative flex min-h-20 shrink-0 flex-wrap items-center justify-between gap-4 px-5 py-4 sm:px-10 short:min-h-14 short:py-2">
       <div id="header-center" class="absolute left-1/2 hidden -translate-x-1/2 lg:block"></div>
       <div class="flex items-center gap-3 sm:gap-6">
         <RouterLink to="/" class="font-display text-[22px] font-semibold tracking-tight hover:text-accent" aria-label="simkata, all drills">sim<span class="text-accent">kata</span></RouterLink>

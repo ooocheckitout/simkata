@@ -2,6 +2,7 @@
   "indexes": [],
   "fieldOverrides": [
     { "collectionGroup": "traces", "fieldPath": "t", "indexes": [] },
-    { "collectionGroup": "traces", "fieldPath": "x", "indexes": [] }
+    { "collectionGroup": "traces", "fieldPath": "x", "indexes": [] },
+    { "collectionGroup": "traces", "fieldPath": "throttle", "indexes": [] }
   ]
 }

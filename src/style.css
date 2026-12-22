@@ -14,6 +14,14 @@
   --font-mono: "JetBrains Mono", monospace;
 }
 
+@custom-variant short (@media (max-height: 800px));
+
+.board {
+  container-type: size;
+  flex: 1;
+  min-height: 0;
+}
+
 html {
   --zoom: 1;
   zoom: var(--zoom);

@@ -11,7 +11,7 @@ const router = createRouter({
   history: createWebHistory(),
   routes: [
     { path: '/', component: HomePage },
-    ...DRILLS.map((drill) => ({ path: `/drills/${drill.id}`, component: DrillPage, props: { drill } })),
+    ...DRILLS.map((drill) => ({ path: `/drills/${drill.id}`, component: DrillPage, props: { drill }, meta: { fitsScreen: true } })),
     { path: '/identify', component: IdentifyPage },
     { path: '/:rest(.*)*', redirect: '/' },
   ],

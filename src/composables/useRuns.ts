@@ -4,8 +4,8 @@ import { db } from '../firebase.ts'
 import { useAuth } from './useAuth.ts'
 import { useWheel } from './useWheel.ts'
 
-// Raw steering samples for offline analysis: t = ms since run start, x = steering * 32767 (Gamepad API, one per frame).
-export type Trace = { t: number[]; x: number[] }
+// Raw input samples for offline analysis: t = ms since run start, x = steering * 32767, throttle = 0 to 10000 (Gamepad API, one per frame).
+export type Trace = { t: number[]; x: number[]; throttle: number[] }
 // ponytail: traces longer than this are dropped to stay under Firestore's 1 MiB doc limit, chunk them if long runs matter
 const MAX_TRACE_SAMPLES = 20000
 

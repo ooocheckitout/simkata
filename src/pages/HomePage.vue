@@ -29,7 +29,7 @@ function bestLabel(drill: Drill) {
     <section class="flex flex-col gap-6" aria-labelledby="drills-title">
       <h1 id="drills-title" class="flex h-12 items-center font-display text-[32px] font-semibold tracking-tight">Drills</h1>
       <div class="overflow-hidden rounded-xl border border-line bg-panel">
-        <div class="grid grid-cols-[1fr_96px] gap-4 border-b border-line px-4 py-3 sm:grid-cols-[1fr_80px_110px] sm:px-6 font-mono text-xs tracking-[0.08em] text-muted">
+        <div class="grid grid-cols-[1fr_96px] gap-4 border-b border-line px-4 py-3 sm:grid-cols-[1fr_56px_110px] sm:px-6 font-mono text-xs tracking-[0.08em] text-muted">
           <span>NAME</span>
           <span class="hidden text-right sm:inline">RUNS</span>
           <span class="text-right">YOUR BEST</span>
@@ -38,7 +38,7 @@ function bestLabel(drill: Drill) {
           <li v-for="drill in DRILLS" :key="drill.id" class="not-last:border-b not-last:border-[#23272D]">
             <button
               type="button"
-              class="relative grid w-full cursor-pointer grid-cols-[1fr_96px] items-center gap-4 px-4 py-4 sm:grid-cols-[1fr_80px_110px] sm:px-6 sm:py-5 text-left hover:bg-white/3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
+              class="relative grid w-full cursor-pointer grid-cols-[1fr_96px] items-center gap-4 px-4 py-4 sm:grid-cols-[1fr_56px_110px] sm:px-6 sm:py-5 text-left hover:bg-white/3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
               :class="drill.id === selected.id ? 'bg-accent/10' : ''"
               :aria-pressed="drill.id === selected.id"
               @click="selected = drill"
