@@ -1,4 +1,4 @@
-import type { Track } from './slotTracks.ts'
+import type { Handling, Track } from './slotTracks.ts'
 
 const PHYSICS_HZ = 600
 const PIN_TO_CENTER = 18
@@ -8,7 +8,6 @@ const YAW_INERTIA = 220
 const MOTOR_ACCEL = 540
 const MOTOR_BRAKE = 1500
 const TOP_SPEED = 480
-const REAR_GRIP = 220
 const FRONT_GRIP = 160
 const TRACTION = 800
 const LOAD_TRANSFER = 0.00025
@@ -39,7 +38,7 @@ type Sample = { x: number; y: number; heading: number; curvature: number }
 type Kerb = { path: string; block: number }
 type Stretch = { from: number; to: number; side: number }
 
-export type Layout = { samples: Sample[]; path: string; kerbs: Kerb[] }
+export type Layout = { samples: Sample[]; path: string; kerbs: Kerb[]; handling: Handling }
 
 const point = ({ x, y }: Vec) => `${x.toFixed(1)} ${y.toFixed(1)}`
 
@@ -123,6 +122,7 @@ export function layOut(track: Track): Layout {
     samples,
     path: `M${point(start)} ${bends.map((bend) => `L${point(bend.entry)} ${arc(bend)}`).join(' ')} Z`,
     kerbs: kerbStretches(kerbedBends).map((stretch) => kerbAlong(samples, stretch)),
+    handling: track.handling,
   }
 }
 
@@ -187,10 +187,10 @@ function slotted(layout: Layout, car: Car, throttle: number, dt: number): Car {
 
   const rearVelocity = vec(car.v * t.x - PIN_TO_REAR * car.yawRate * nb.x, car.v * t.y - PIN_TO_REAR * car.yawRate * nb.y)
   const pull = throttle - dot(rearVelocity, b) / TOP_SPEED
-  const grip = REAR_GRIP * (1 + LOAD_TRANSFER * car.longitudinal)
+  const grip = layout.handling.rearGrip * (1 + LOAD_TRANSFER * car.longitudinal)
   const rear = tire(rearVelocity, car.yaw, grip, pull * (pull > 0 ? MOTOR_ACCEL : MOTOR_BRAKE))
   const force = vec(rear.longitudinal * b.x + rear.lateral * nb.x, rear.longitudinal * b.y + rear.lateral * nb.y)
-  const torque = -(PIN_TO_REAR - a) * rear.lateral
+  const torque = -(PIN_TO_REAR - a) * rear.lateral - layout.handling.swingDamping * (car.yawRate - car.v * track.curvature)
 
   const v2k = car.v * car.v * track.curvature
   const w2 = car.yawRate * car.yawRate
@@ -251,7 +251,7 @@ function sliding(layout: Layout, car: Car, dt: number): Car {
   const frontOffset = PIN_TO_CENTER - PIN_TO_FRONT
   const rearOffset = PIN_TO_CENTER - PIN_TO_REAR
   const front = tire(pointVelocity(frontOffset), car.yaw, FRONT_GRIP, rolling(pointVelocity(frontOffset)))
-  const rear = tire(pointVelocity(rearOffset), car.yaw, REAR_GRIP, rolling(pointVelocity(rearOffset)))
+  const rear = tire(pointVelocity(rearOffset), car.yaw, layout.handling.rearGrip, rolling(pointVelocity(rearOffset)))
   const longitudinal = front.longitudinal + rear.longitudinal
   const lateral = front.lateral + rear.lateral
   const torque = frontOffset * front.lateral + rearOffset * rear.lateral

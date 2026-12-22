@@ -57,7 +57,7 @@ const layout = layOut(props.track)
 const parked = parkedAt(layout, 0)
 const { setForce, vibrate } = useFfb()
 
-const running = computed(() => props.attempt.phase === 'running')
+const running = computed(() => props.attempt.mark !== null)
 const shown = computed(() => (running.value ? car.value : parked))
 const pose = computed(() => poseOf(layout, shown.value))
 const deslotted = computed(() => running.value && car.value.free !== null)
