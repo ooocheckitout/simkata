@@ -25,7 +25,7 @@ function bestLabel(drill: Drill) {
 </script>
 
 <template>
-  <main class="mx-auto grid w-full max-w-[1280px] flex-1 items-start gap-10 px-5 pt-6 pb-16 sm:px-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+  <main class="mx-auto grid w-full max-w-[1280px] flex-1 grid-cols-1 items-start gap-10 px-5 pt-6 pb-16 sm:px-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
     <section class="flex flex-col gap-6" aria-labelledby="drills-title">
       <h1 id="drills-title" class="flex h-12 items-center font-display text-[32px] font-semibold tracking-tight">Drills</h1>
       <div class="overflow-hidden rounded-xl border border-line bg-panel">

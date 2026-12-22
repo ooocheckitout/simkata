@@ -12,6 +12,8 @@ import Tracking, { tracking } from './Tracking.vue'
 import TrackingDemo from './TrackingDemo.vue'
 import SlotTrack, { slotTrackOn } from './SlotTrack.vue'
 import SlotTrackDemo from './SlotTrackDemo.vue'
+import MonzaSimplified, { monzaSimplified } from './monza-simplified/MonzaSimplified.vue'
+import MonzaSimplifiedDemo from './monza-simplified/MonzaSimplifiedDemo.vue'
 import { TRACKS } from '../../composables/slotTracks.ts'
 
 export type Drill = DrillSpec & { bar: Component; demo: Component; start: 'digits' | 'lights' }
@@ -30,4 +32,5 @@ export const DRILLS: Drill[] = [
   { ...startLights, bar: StartLights, demo: StartLightsDemo, start: 'lights' },
   { ...invaders, bar: Invaders, demo: InvadersDemo, start: 'digits' },
   ...slotTracks,
+  { ...monzaSimplified, bar: MonzaSimplified, demo: MonzaSimplifiedDemo, start: 'digits' },
 ]
