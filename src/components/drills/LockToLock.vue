@@ -22,7 +22,7 @@ export const lockToLock: DrillSpec = {
   id: 'lock-to-lock',
   icon: '/icons/lock-to-lock.svg',
   name: 'Lock to Lock',
-  tag: '5 LOCKS',
+  tags: ['Steering'],
   blurb: 'A spin or a tight hairpin needs the full wheel in an instant. This builds fast hands across the whole range. Swing from lock to lock.',
   prompt: 'Hold at either lock',
   hold: 'HOLD AT THE LOCK',

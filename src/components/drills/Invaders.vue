@@ -19,7 +19,7 @@ export const invaders: DrillSpec = {
   id: 'invaders',
   icon: '/icons/invaders.svg',
   name: 'Invaders',
-  tag: '60 SECONDS',
+  tags: ['Steering', 'Throttle', 'Brake'],
   blurb: 'A race asks for hands and feet working apart. This teaches you to place the wheel precisely while your feet switch between pedals. Steer under the ships, throttle to fire, brake to raise the shield. Three lives.',
   prompt: 'Hold the wheel at center',
   hold: 'HOLD AT CENTER',

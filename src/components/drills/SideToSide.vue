@@ -15,7 +15,7 @@ export const sideToSide: DrillSpec = {
   id: 'side-to-side',
   icon: '/icons/side-to-side.svg',
   name: 'Side to Side',
-  tag: '5 SWINGS',
+  tags: ['Steering'],
   blurb: 'Out of a chicane, the wheels must be straight again without looking at your hands. This teaches you to feel where center is. Turn fully one side, back to center, then fully the opposite side.',
   prompt: 'Hold the wheel at center',
   hold: 'HOLD AT CENTER',

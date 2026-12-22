@@ -24,7 +24,7 @@ export function slotTrackOn(track: Track): DrillSpec {
     id: track.id,
     icon: '/icons/slot-track.svg',
     name: track.name,
-    tag: '1 LAP',
+    tags: ['Throttle'],
     blurb: 'Throttle control decides corner speed. Drive one lap on the throttle alone: push too hard and the tail slides, then the car deslots.',
     prompt: 'Hold the throttle',
     hold: 'KEEP HOLDING',

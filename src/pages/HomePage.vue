@@ -71,10 +71,12 @@ function bestLabel(drill: Drill) {
       </div>
       <div class="flex shrink-0 flex-col gap-4 rounded-xl border border-line bg-panel p-4 sm:px-6">
         <component :is="selected.demo" class="border-b border-[#23272D] pb-4" />
-        <p class="leading-relaxed text-soft">
-          <span class="mr-2 rounded-full border border-line px-2.5 py-0.5 font-mono text-xs text-muted">{{ selected.tag }}</span>
-          {{ selected.blurb }}
-        </p>
+        <div class="flex flex-col items-start gap-2">
+          <p class="leading-relaxed text-soft">{{ selected.blurb }}</p>
+          <ul class="flex flex-wrap gap-2" aria-label="Tags">
+            <li v-for="tag in selected.tags" :key="tag" class="rounded-full border border-line px-2.5 py-0.5 font-mono text-xs text-muted">{{ tag }}</li>
+          </ul>
+        </div>
       </div>
       <Leaderboard :key="selected.id" :drill="selected" />
     </section>

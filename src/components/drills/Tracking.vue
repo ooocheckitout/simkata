@@ -21,7 +21,7 @@ export const tracking: DrillSpec = {
   id: 'tracking',
   icon: '/icons/tracking.svg',
   name: 'Tracking',
-  tag: '20 SECONDS',
+  tags: ['Steering'],
   blurb: 'Through a long, fast corner, the car needs a steady wheel. This teaches small, smooth corrections. Keep the wheel inside the moving band.',
   prompt: 'Hold the wheel at center',
   hold: 'HOLD AT CENTER',

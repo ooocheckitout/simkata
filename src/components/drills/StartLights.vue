@@ -21,7 +21,7 @@ export const startLights: DrillSpec = {
   id: 'start-lights',
   icon: '/icons/start-lights.svg',
   name: 'Start Lights',
-  tag: 'REACTION',
+  tags: ['Throttle', 'Brake', 'Reaction'],
   blurb: 'Race start reaction can gain a place by itself. Release the brake and floor the throttle when lights turn green.',
   prompt: 'Hold brake',
   hold: 'Keep holding',

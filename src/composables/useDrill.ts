@@ -32,10 +32,12 @@ export interface DrillRules {
   score(attempt: Attempt): number
 }
 
+type DrillTag = 'Steering' | 'Throttle' | 'Brake' | 'Reaction'
+
 export interface DrillSpec {
   id: string
   name: string
-  tag: string
+  tags: DrillTag[]
   icon: string
   blurb: string
   prompt: string
