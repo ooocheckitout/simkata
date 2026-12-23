@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { useRoute } from 'vue-router'
 import { useAuth } from './composables/useAuth.ts'
+import { logConnections } from './composables/logConnections.ts'
 import WheelStatus from './components/WheelStatus.vue'
 import ArrowLeftIcon from './components/icons/ArrowLeftIcon.vue'
 
 const { user, authReady, signIn, signOut } = useAuth()
 const route = useRoute()
+logConnections()
 </script>
 
 <template>

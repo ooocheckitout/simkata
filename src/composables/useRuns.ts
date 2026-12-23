@@ -2,7 +2,7 @@ import { ref, watch } from 'vue'
 import { collection, doc, onSnapshot, query, setDoc, where, writeBatch } from 'firebase/firestore'
 import { db } from '../firebase.ts'
 import { useAuth } from './useAuth.ts'
-import { useWheel } from './useWheel.ts'
+import { deviceSetup, useWheel, type DeviceSetup } from './useWheel.ts'
 
 // Raw input samples for offline analysis: t = ms since run start, x = steering * 32767, throttle = 0 to 10000 (Gamepad API, one per frame).
 export type Trace = { t: number[]; x: number[]; throttle: number[] }
@@ -52,13 +52,14 @@ function bestOnCurrentWheel(drill: ScoredDrill) {
 function saveRun(drill: ScoredDrill, result: { ms: number; score: number; splits: number[] }, trace: Trace) {
   const driver = user.value!
   const currentWheel = wheel.value!
-  const run: Run = {
+  const run: Run & { setup: DeviceSetup } = {
     uid: driver.uid,
     drill: drill.id,
     wheel: currentWheel.key,
     ms: Math.round(result.ms),
     splits: result.splits.map(Math.round),
     at: new Date().toISOString(),
+    setup: deviceSetup(),
     [drill.scoring.field]: result.score,
   }
   const bestOnAnyWheel = bestOf(drill.scoring, myRuns.value.filter((saved) => saved.drill === drill.id).map((saved) => scoreOf(drill.scoring, saved)))

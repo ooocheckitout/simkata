@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
-import { connectedPads, presetFor, useWheel, vendorProductKey } from '../composables/useWheel.ts'
+import { connectedPads, presetFor, useWheel, vendorProductKey, type Role } from '../composables/useWheel.ts'
 import { hid, WHEEL_FILTERS, type HidCollection, type HidDevice, type HidReport } from '../composables/useFfb.ts'
 
 function axisRoles(key: string): Record<number, string> {
-  const bindings = Object.entries(wheel.value?.mapping ?? {})
-  return Object.fromEntries(bindings.flatMap(([role, binding]) => (binding?.pad === key ? [[binding.axis, role]] : [])))
+  const { steering, pedals } = selectedDevices.value
+  const roles: Role[] = [...(steering?.key === key ? ['steering' as const] : []), ...(pedals?.key === key ? ['throttle' as const, 'brake' as const] : [])]
+  return Object.fromEntries(roles.flatMap((role) => (bindings.value[role] ? [[bindings.value[role].axis, role]] : [])))
 }
 
 function readPad(pad: Gamepad) {
@@ -77,13 +78,30 @@ function readHid({ device, latest }: HidSource) {
   }
 }
 
-const usageLabel = (usage: number) => `0x${hex(usage >>> 16, 4)}:${hex(usage & 0xffff, 4)}`
+const USAGE_NAMES: Record<number, string> = {
+  0x010030: 'X',
+  0x010031: 'Y',
+  0x010032: 'Z',
+  0x010033: 'Rx',
+  0x010034: 'Ry',
+  0x010035: 'Rz',
+  0x010036: 'Slider',
+  0x010037: 'Dial',
+  0x010038: 'Wheel',
+  0x010039: 'Hat switch',
+  0x0200bb: 'Throttle',
+  0x0200c4: 'Accelerator',
+  0x0200c5: 'Brake',
+  0x0200c6: 'Clutch',
+  0x0200c8: 'Steering',
+}
+const usageLabel = (usage: number) => USAGE_NAMES[usage] ?? `usage 0x${hex(usage >>> 16, 4)}:${hex(usage & 0xffff, 4)}`
 const rangePercent = (value: number, min: number, max: number) => Math.min(Math.max(((value - min) / (max - min)) * 100, 0), 100)
 
 const connectHid = async () => addHidSources(await hid!.requestDevice({ filters: WHEEL_FILTERS }))
 hid?.getDevices().then(addHidSources)
 
-const { wheel, frameTime } = useWheel()
+const { bindings, selectedDevices, frameTime } = useWheel()
 const pads = ref<ReturnType<typeof readPad>[]>([])
 const hidDevices = ref<ReturnType<typeof readHid>[]>([])
 watch(frameTime, () => {
@@ -141,7 +159,7 @@ const axisPercent = (axis: number) => Math.min(Math.max((axis + 1) * 50, 0), 100
     <div class="flex items-center justify-between gap-4">
       <div class="flex flex-col gap-1">
         <h2 class="font-display text-2xl font-semibold tracking-tight">WebHID</h2>
-        <p class="font-mono text-[13px] text-muted">navigator.hid · navigator.hid · input reports labeled by the descriptor's usage (page:id) · raw values within the descriptor's range · display only, the app uses WebHID for force feedback</p>
+        <p class="font-mono text-[13px] text-muted">navigator.hid · input reports labeled by standard HID usage name, or page:id when unnamed · raw values within the descriptor's range · display only, the app uses WebHID for force feedback</p>
       </div>
       <button v-if="hid" type="button" class="shrink-0 cursor-pointer rounded-full border border-line px-3.5 py-2 hover:text-accent" @click="connectHid">Connect HID device</button>
     </div>
@@ -153,7 +171,7 @@ const axisPercent = (axis: number) => Math.min(Math.max((axis + 1) * 50, 0), 100
         <span class="font-mono text-xs text-muted">report {{ report.reportId }}</span>
         <ul v-if="report.axes.length" class="flex flex-col gap-2" aria-label="Values">
           <li v-for="(axis, axisIndex) in report.axes" :key="axisIndex" class="grid grid-cols-[160px_1fr_200px] items-center gap-4 font-mono text-[13px]">
-            <span class="text-muted">usage {{ usageLabel(axis.usage) }}</span>
+            <span class="text-muted">{{ usageLabel(axis.usage) }}</span>
             <span class="relative h-2 rounded-full bg-[#111316]">
               <span class="absolute top-1/2 size-3 -translate-1/2 rounded-full bg-accent" :style="{ left: `${rangePercent(axis.value, axis.min, axis.max)}%` }"></span>
             </span>

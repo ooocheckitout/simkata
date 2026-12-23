@@ -5,7 +5,7 @@ import type { Drill } from '../components/drills/index.ts'
 import DrillScreen from '../components/drills/DrillScreen.vue'
 import SignInDialog from '../components/SignInDialog.vue'
 import { useAuth } from '../composables/useAuth.ts'
-import { isFullyMapped, useWheel } from '../composables/useWheel.ts'
+import { useWheel } from '../composables/useWheel.ts'
 import { selectedDrill } from '../composables/selectedDrill.ts'
 
 const props = defineProps<{ drill: Drill }>()
@@ -15,10 +15,10 @@ const { user, authReady } = useAuth()
 
 selectedDrill.value = props.drill
 
-const { wheel, settingsOpen } = useWheel()
-const needsPedals = computed(() => user.value !== null && wheel.value !== null && !isFullyMapped(wheel.value))
-watch(needsPedals, (needed) => { if (needed) settingsOpen.value = true }, { immediate: true })
-watch(settingsOpen, (open) => { if (!open && needsPedals.value) router.push('/') })
+const { isConfigured, connectedDevices, settingsOpen } = useWheel()
+const needsDevices = computed(() => user.value !== null && connectedDevices.value.length > 0 && !isConfigured.value)
+watch(needsDevices, (needed) => { if (needed) settingsOpen.value = true }, { immediate: true })
+watch(settingsOpen, (open) => { if (!open && needsDevices.value) router.push('/') })
 onUnmounted(() => { settingsOpen.value = false })
 </script>
 

@@ -1,10 +1,27 @@
-import { ref } from 'vue'
+import { computed, ref, shallowRef, watch } from 'vue'
 import presets from '../wheels.json'
 
 export type Role = 'steering' | 'throttle' | 'brake'
-type AxisBinding = { pad: string; axis: number; from: number; to: number }
-type Mapping = { steering: AxisBinding; throttle: AxisBinding | null; brake: AxisBinding | null }
-export type Wheel = { key: string; name: string; steering: number; throttle: number; brake: number; rotation: number; mapping: Mapping }
+export type Slot = 'steering' | 'pedals'
+export type Device = { key: string; name: string }
+type AxisBinding = { axis: number; from: number; to: number }
+type Bindings = Partial<Record<Role, AxisBinding>>
+type Selection = { key: string; selectedBy: 'auto' | 'user' } | null
+export type DeviceSetup = {
+  devices: { id: string; mapping: string; axes: number; buttons: number }[]
+  steering: Selection
+  pedals: Selection
+  bindings: Record<Role, AxisBinding | null>
+}
+export type Wheel = Device & { steering: number; throttle: number; brake: number; rotation: number }
+
+const SLOT_OF: Record<Role, Slot> = { steering: 'steering', throttle: 'pedals', brake: 'pedals' }
+
+function stored<T>(storageKey: string, fallback: T) {
+  const value = shallowRef<T>(JSON.parse(localStorage.getItem(storageKey) ?? 'null') ?? fallback)
+  watch(value, (next) => localStorage.setItem(storageKey, JSON.stringify(next)), { flush: 'sync' })
+  return value
+}
 
 export function vendorProductKey(padId: string) {
   const match = padId.match(/([0-9a-f]{4})(?: Product: |-)([0-9a-f]{4})/i)
@@ -19,108 +36,131 @@ export function connectedPads() {
   return navigator.getGamepads().filter((pad): pad is Gamepad => pad !== null)
 }
 
-const MAPPINGS_KEY = 'mappings'
-const savedMappings = ref<Record<string, Partial<Mapping>>>(JSON.parse(localStorage.getItem(MAPPINGS_KEY) ?? '{}'))
+const nameOf = (pad: Gamepad) => pad.id.replace(/^[0-9a-f]{4}-[0-9a-f]{4}-|\s*\(.*$/gi, '') || pad.id
 
-function defaultMapping(key: string): Mapping {
+function deviceOf(pad: Gamepad): Device {
+  const key = vendorProductKey(pad.id)
+  return { key, name: presetFor(key)?.name ?? nameOf(pad) }
+}
+
+const connectedDevices = shallowRef<Device[]>([])
+const refreshConnectedDevices = () => { connectedDevices.value = connectedPads().map(deviceOf) }
+refreshConnectedDevices()
+addEventListener('gamepadconnected', refreshConnectedDevices)
+addEventListener('gamepaddisconnected', refreshConnectedDevices)
+
+const chosenDevices = stored<Record<Slot, Device | null>>('devices', { steering: null, pedals: null })
+const onlyDevice = computed(() => (connectedDevices.value.length === 1 ? connectedDevices.value[0]! : null))
+const selectedDevices = computed(() => ({
+  steering: chosenDevices.value.steering ?? onlyDevice.value,
+  pedals: chosenDevices.value.pedals ?? onlyDevice.value,
+}))
+const savedBindings = stored<Record<string, Bindings>>('bindings', {})
+
+function selectDevice(slot: Slot, device: Device) {
+  reassign(null)
+  chosenDevices.value = { ...chosenDevices.value, [slot]: device }
+}
+
+function presetBindings(key: string): Bindings {
   const preset = presetFor(key)
-  const bind = (axis: number, from: number): AxisBinding => ({ pad: key, axis, from, to: -from })
-  if (!preset) return { steering: bind(0, -1), throttle: null, brake: null }
+  if (!preset) return {}
+  const bind = (axis: number, from: number): AxisBinding => ({ axis, from, to: -from })
   const released = preset.invertPedals ? 1 : -1
   return { steering: bind(preset.steeringAxis, -1), throttle: bind(preset.throttleAxis, released), brake: bind(preset.brakeAxis, released) }
 }
 
-function readAxis(pads: Gamepad[], binding: AxisBinding | null) {
-  const raw = binding && pads.find((pad) => vendorProductKey(pad.id) === binding.pad)?.axes[binding.axis]
+function bindingOf(role: Role): AxisBinding | null {
+  const device = selectedDevices.value[SLOT_OF[role]]
+  return (device && { ...presetBindings(device.key), ...savedBindings.value[device.key] }[role]) ?? null
+}
+
+const bindings = computed(() => ({ steering: bindingOf('steering'), throttle: bindingOf('throttle'), brake: bindingOf('brake') }))
+const isConfigured = computed(() => Object.values(bindings.value).every((binding) => binding !== null))
+
+function selectionOf(slot: Slot): Selection {
+  const device = selectedDevices.value[slot]
+  return device && { key: device.key, selectedBy: chosenDevices.value[slot] ? 'user' : 'auto' }
+}
+
+export function deviceSetup(): DeviceSetup {
+  return {
+    devices: connectedPads().map(({ id, mapping, axes, buttons }) => ({ id, mapping, axes: axes.length, buttons: buttons.length })),
+    steering: selectionOf('steering'),
+    pedals: selectionOf('pedals'),
+    bindings: bindings.value,
+  }
+}
+
+const selectedPad = (pads: Gamepad[], role: Role) => pads.find((pad) => vendorProductKey(pad.id) === selectedDevices.value[SLOT_OF[role]]?.key)
+
+function readAxis(pads: Gamepad[], role: Role) {
+  const binding = bindings.value[role]
+  const raw = binding && selectedPad(pads, role)?.axes[binding.axis]
   return typeof raw === 'number' ? Math.max(0, Math.min(1, (raw - binding!.from) / (binding!.to - binding!.from))) : null
 }
-
-function findWheelPad(pads: Gamepad[]) {
-  const isKnown = (pad: Gamepad) => {
-    const key = vendorProductKey(pad.id)
-    return key in savedMappings.value || presetFor(key) !== undefined
-  }
-  return pads.find(isKnown) ?? pads.find((pad) => pad.mapping !== 'standard') ?? pads[0]
-}
-
-function readWheel(pads: Gamepad[]): Wheel | null {
-  const pad = findWheelPad(pads)
-  if (!pad) return null
-  const key = vendorProductKey(pad.id)
-  const preset = presetFor(key)
-  const mapping = { ...defaultMapping(key), ...savedMappings.value[key] }
-  const steering = readAxis(pads, mapping.steering)
-  if (steering === null) return null
-  return {
-    key,
-    name: preset?.name ?? nameOf(pad),
-    steering: steering * 2 - 1,
-    throttle: readAxis(pads, mapping.throttle) ?? 0,
-    brake: readAxis(pads, mapping.brake) ?? 0,
-    rotation: rotations.value[key] ?? preset?.rotation ?? DEFAULT_ROTATION,
-    mapping,
-  }
-}
-
-const nameOf = (pad: Gamepad) => pad.id.replace(/^[0-9a-f]{4}-[0-9a-f]{4}-|\s*\(.*$/gi, '') || pad.id
 
 const REASSIGN_TRAVEL = 0.5
 const RELEASED_WITHIN = 0.1
 type AxisTravel = { rest: number; peak: number }
 const reassigning = ref<Role | null>(null)
-let travels = new Map<string, AxisTravel>()
+let travels = new Map<number, AxisTravel>()
 
 function reassign(role: Role | null) {
   travels = new Map()
   reassigning.value = role
 }
 
-function detectAxis(pads: Gamepad[], role: Role): AxisBinding | null {
-  for (const { id, axes } of pads) {
-    const pad = vendorProductKey(id)
-    for (const [axis, value] of axes.entries()) {
-      const travel = travels.get(`${pad}/${axis}`) ?? { rest: value, peak: value }
-      if (Math.abs(value - travel.rest) > Math.abs(travel.peak - travel.rest)) travel.peak = value
-      travels.set(`${pad}/${axis}`, travel)
-      if (Math.abs(travel.peak - travel.rest) < REASSIGN_TRAVEL) continue
-      const right = Math.sign(travel.peak - travel.rest)
-      if (role === 'steering') return { pad, axis, from: -right, to: right }
-      if (Math.abs(value - travel.rest) <= RELEASED_WITHIN) return { pad, axis, from: travel.rest, to: travel.peak }
-    }
+function detectAxis(pad: Gamepad, role: Role): AxisBinding | null {
+  for (const [axis, value] of pad.axes.entries()) {
+    const travel = travels.get(axis) ?? { rest: value, peak: value }
+    if (Math.abs(value - travel.rest) > Math.abs(travel.peak - travel.rest)) travel.peak = value
+    travels.set(axis, travel)
+    if (Math.abs(travel.peak - travel.rest) < REASSIGN_TRAVEL) continue
+    const right = Math.sign(travel.peak - travel.rest)
+    if (role === 'steering') return { axis, from: -right, to: right }
+    if (Math.abs(value - travel.rest) <= RELEASED_WITHIN) return { axis, from: travel.rest, to: travel.peak }
   }
   return null
 }
 
-function reassignMovedAxis(pads: Gamepad[], key: string, role: Role) {
-  const binding = detectAxis(pads, role)
+function reassignMovedAxis(pads: Gamepad[], role: Role) {
+  const pad = selectedPad(pads, role)
+  const binding = pad && detectAxis(pad, role)
   if (!binding) return
-  savedMappings.value = { ...savedMappings.value, [key]: { ...savedMappings.value[key], [role]: binding } }
-  localStorage.setItem(MAPPINGS_KEY, JSON.stringify(savedMappings.value))
+  const key = vendorProductKey(pad.id)
+  savedBindings.value = { ...savedBindings.value, [key]: { ...savedBindings.value[key], [role]: binding } }
   reassign(null)
 }
 
 const DEFAULT_ROTATION = 900
 const ROTATION_LIMITS = { min: 90, max: 3600 }
-const ROTATIONS_KEY = 'rotations'
-const rotations = ref<Record<string, number>>(JSON.parse(localStorage.getItem(ROTATIONS_KEY) ?? '{}'))
+const rotations = stored<Record<string, number>>('rotations', {})
+const rotationOf = (key: string) => rotations.value[key] ?? presetFor(key)?.rotation ?? DEFAULT_ROTATION
 
 function setRotation(key: string, degrees: number) {
   rotations.value = { ...rotations.value, [key]: Math.round(Math.max(ROTATION_LIMITS.min, Math.min(ROTATION_LIMITS.max, degrees))) }
-  localStorage.setItem(ROTATIONS_KEY, JSON.stringify(rotations.value))
 }
 
-export const isFullyMapped = ({ mapping }: Wheel) => mapping.throttle !== null && mapping.brake !== null
 export const degreesOf = (wheel: Wheel) => (wheel.steering * wheel.rotation) / 2
 export const percentOf = (wheel: Wheel, degrees: number) => 50 + Math.max(-1, Math.min(1, (2 * degrees) / wheel.rotation)) * 50
 
-const wheel = ref<Wheel | null>(null)
+type Inputs = Record<Role, number | null>
+const inputs = shallowRef<Inputs>({ steering: null, throttle: null, brake: null })
 const frameTime = ref(0)
 const settingsOpen = ref(false)
 
+const wheel = computed<Wheel | null>(() => {
+  const device = selectedDevices.value.steering
+  const { steering, throttle, brake } = inputs.value
+  if (!device || steering === null || throttle === null || brake === null) return null
+  return { ...device, steering: steering * 2 - 1, throttle, brake, rotation: rotationOf(device.key) }
+})
+
 function readPadsEveryFrame() {
   const pads = connectedPads()
-  wheel.value = readWheel(pads)
-  if (wheel.value && reassigning.value) reassignMovedAxis(pads, wheel.value.key, reassigning.value)
+  if (reassigning.value) reassignMovedAxis(pads, reassigning.value)
+  inputs.value = { steering: readAxis(pads, 'steering'), throttle: readAxis(pads, 'throttle'), brake: readAxis(pads, 'brake') }
   frameTime.value = performance.now()
   requestAnimationFrame(readPadsEveryFrame)
 }
@@ -128,5 +168,5 @@ function readPadsEveryFrame() {
 requestAnimationFrame(readPadsEveryFrame)
 
 export function useWheel() {
-  return { wheel, frameTime, settingsOpen, setRotation, reassigning, reassign }
+  return { wheel, inputs, bindings, isConfigured, connectedDevices, selectedDevices, selectDevice, frameTime, settingsOpen, rotationOf, setRotation, reassigning, reassign }
 }

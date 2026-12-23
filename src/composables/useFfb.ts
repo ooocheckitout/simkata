@@ -84,8 +84,8 @@ const VIBRATION_STRENGTH = 0.2
 const INFINITE_DURATION = 0xffff
 const LOOP_FOREVER = 255
 export const WHEEL_FILTERS = [
-  { usagePage: 0x01, usage: 0x04 },
-  { usagePage: 0x01, usage: 0x05 },
+  { usagePage: 0x01, usage: 0x04 }, // Joystick: most wheels
+  { usagePage: 0x01, usage: 0x05 }, // Gamepad: some wheels and controllers
 ]
 
 function usagesOf(item: HidReportItem) {
