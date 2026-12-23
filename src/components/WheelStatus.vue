@@ -1,16 +1,16 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import SettingsDialog from './SettingsDialog.vue'
 import CogIcon from './icons/CogIcon.vue'
-import { useWheel } from '../composables/useWheel.ts'
+import { isFullyMapped, useWheel } from '../composables/useWheel.ts'
 
-const { wheel, unsupportedPad } = useWheel()
-const settingsOpen = ref(false)
+const { wheel, settingsOpen } = useWheel()
 
 const wheelStatus = computed(() => {
-  if (wheel.value) return { label: wheel.value.name, dot: 'bg-ok' }
-  if (unsupportedPad.value) return { label: 'Unknown wheel', dot: 'bg-accent' }
-  return { label: 'No wheel yet', dot: 'bg-[#5A6068]' }
+  if (!wheel.value) return { label: 'No wheel yet', dot: 'bg-[#5A6068]' }
+  const { name } = wheel.value
+  if (!isFullyMapped(wheel.value)) return { label: `${name} · pedals not assigned`, dot: 'bg-accent' }
+  return { label: name, dot: 'bg-ok' }
 })
 </script>
 

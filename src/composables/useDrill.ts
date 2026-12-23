@@ -1,6 +1,6 @@
 import { computed, ref, watch } from 'vue'
 import { useAuth } from './useAuth.ts'
-import { useWheel, type Wheel } from './useWheel.ts'
+import { isFullyMapped, useWheel, type Wheel } from './useWheel.ts'
 import { isBetter, useRuns, type Scoring, type Trace } from './useRuns.ts'
 import { useFfb } from './useFfb.ts'
 
@@ -87,7 +87,7 @@ function advanceAttempt(attempt: Attempt, rules: DrillRules, wheel: Wheel, now: 
 }
 
 export function useDrill(drill: DrillSpec) {
-  const { wheel, frameTime } = useWheel()
+  const { wheel, frameTime, settingsOpen } = useWheel()
   const { user } = useAuth()
   const { bestOnCurrentWheel, saveRun } = useRuns()
   const { vibrate } = useFfb()
@@ -104,10 +104,10 @@ export function useDrill(drill: DrillSpec) {
     isNewBest.value = false
   }
 
-  watch([() => wheel.value?.key, user], reset)
+  watch([() => wheel.value?.key, user, settingsOpen], reset)
 
   watch(frameTime, (now) => {
-    if (!wheel.value || !user.value) return
+    if (!wheel.value || !isFullyMapped(wheel.value) || settingsOpen.value || !user.value) return
     const next = advanceAttempt(attempt.value, drill.rules, wheel.value, now)
     if (next.phase === 'running' && attempt.value.phase !== 'running') {
       trace = { t: [], x: [], throttle: [] }

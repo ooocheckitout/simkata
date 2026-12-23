@@ -1,12 +1,11 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
-import { connectedPads, supportedWheelFor, useWheel, vendorProductKey } from '../composables/useWheel.ts'
+import { connectedPads, presetFor, useWheel, vendorProductKey } from '../composables/useWheel.ts'
 import { hid, WHEEL_FILTERS, type HidCollection, type HidDevice, type HidReport } from '../composables/useFfb.ts'
 
 function axisRoles(key: string): Record<number, string> {
-  const supported = supportedWheelFor(key)
-  if (!supported) return {}
-  return { [supported.steeringAxis]: 'steering', [supported.throttleAxis]: 'throttle', [supported.brakeAxis]: 'brake' }
+  const bindings = Object.entries(wheel.value?.mapping ?? {})
+  return Object.fromEntries(bindings.flatMap(([role, binding]) => (binding?.pad === key ? [[binding.axis, role]] : [])))
 }
 
 function readPad(pad: Gamepad) {
@@ -15,7 +14,7 @@ function readPad(pad: Gamepad) {
     index: pad.index,
     id: pad.id,
     key,
-    supportedAs: supportedWheelFor(key)?.name,
+    preset: presetFor(key)?.name,
     roles: axisRoles(key),
     mapping: pad.mapping,
     connected: pad.connected,
@@ -84,7 +83,7 @@ const rangePercent = (value: number, min: number, max: number) => Math.min(Math.
 const connectHid = async () => addHidSources(await hid!.requestDevice({ filters: WHEEL_FILTERS }))
 hid?.getDevices().then(addHidSources)
 
-const { frameTime } = useWheel()
+const { wheel, frameTime } = useWheel()
 const pads = ref<ReturnType<typeof readPad>[]>([])
 const hidDevices = ref<ReturnType<typeof readHid>[]>([])
 watch(frameTime, () => {
@@ -100,7 +99,7 @@ const axisPercent = (axis: number) => Math.min(Math.max((axis + 1) * 50, 0), 100
     <h1 class="font-display text-[32px] font-semibold tracking-tight">Identify wheel</h1>
     <div class="flex flex-col gap-1">
       <h2 class="font-display text-2xl font-semibold tracking-tight">Gamepad API</h2>
-      <p class="font-mono text-[13px] text-muted">navigator.getGamepads() · unnamed axes in HID usage order · drills read steering, throttle and brake from here using wheels.json</p>
+      <p class="font-mono text-[13px] text-muted">navigator.getGamepads() · unnamed axes in HID usage order · drills read steering, throttle and brake from here</p>
     </div>
     <p v-if="!pads.length" class="text-soft">No controllers detected. Plug in the wheel and press a button or turn it.</p>
     <section v-for="pad in pads" :key="pad.index" class="flex flex-col gap-4 rounded-xl border border-line bg-panel p-6" :aria-label="`Controller ${pad.index}`">
@@ -108,9 +107,9 @@ const axisPercent = (axis: number) => Math.min(Math.max((axis + 1) * 50, 0), 100
         <div class="flex flex-wrap items-center gap-3">
           <span
             class="rounded-full border px-3 py-1 font-mono text-xs"
-            :class="pad.supportedAs ? 'border-accent text-accent' : 'border-line text-muted'"
-          >{{ pad.supportedAs ? 'SUPPORTED' : 'NOT SUPPORTED' }}</span>
-          <span class="font-mono text-sm text-accent">{{ pad.key }}<template v-if="pad.supportedAs"> · {{ pad.supportedAs }}</template></span>
+            :class="pad.preset ? 'border-accent text-accent' : 'border-line text-muted'"
+          >{{ pad.preset ? 'PRESET' : 'NO PRESET' }}</span>
+          <span class="font-mono text-sm text-accent">{{ pad.key }}<template v-if="pad.preset"> · {{ pad.preset }}</template></span>
         </div>
         <div class="font-mono text-[13px] break-all text-muted">id {{ pad.id }}</div>
         <div class="font-mono text-[13px] text-muted">mapping "{{ pad.mapping }}" · connected {{ pad.connected }} · timestamp {{ pad.timestamp.toFixed(1) }}</div>
