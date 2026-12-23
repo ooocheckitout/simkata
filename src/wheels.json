@@ -1,5 +1,17 @@
 [
+  { "name": "Moza R3", "vendorId": "346e", "productId": "0005", "rotation": 900, "steeringAxis": 0, "throttleAxis": 2, "brakeAxis": 5, "invertSteering": false, "invertPedals": false },
+  { "name": "Moza R5", "vendorId": "346e", "productId": "0004", "rotation": 900, "steeringAxis": 0, "throttleAxis": 2, "brakeAxis": 5, "invertSteering": false, "invertPedals": false },
   { "name": "Moza R9", "vendorId": "346e", "productId": "0002", "rotation": 900, "steeringAxis": 0, "throttleAxis": 2, "brakeAxis": 5, "invertSteering": false, "invertPedals": false },
+  { "name": "Moza R12", "vendorId": "346e", "productId": "0006", "rotation": 900, "steeringAxis": 0, "throttleAxis": 2, "brakeAxis": 5, "invertSteering": false, "invertPedals": false },
   { "name": "Logitech G29", "vendorId": "046d", "productId": "c24f", "rotation": 900, "steeringAxis": 0, "throttleAxis": 2, "brakeAxis": 5, "invertSteering": false, "invertPedals": true },
+  { "name": "Logitech G920", "vendorId": "046d", "productId": "c262", "rotation": 900, "steeringAxis": 0, "throttleAxis": 1, "brakeAxis": 2, "invertSteering": false, "invertPedals": true },
+  { "name": "Logitech G923 (PlayStation)", "vendorId": "046d", "productId": "c266", "rotation": 900, "steeringAxis": 0, "throttleAxis": 2, "brakeAxis": 5, "invertSteering": false, "invertPedals": true },
+  { "name": "Logitech G923 (Xbox)", "vendorId": "046d", "productId": "c26e", "rotation": 900, "steeringAxis": 0, "throttleAxis": 1, "brakeAxis": 2, "invertSteering": false, "invertPedals": true },
+  { "name": "Logitech G PRO (PlayStation)", "vendorId": "046d", "productId": "c268", "rotation": 1080, "steeringAxis": 0, "throttleAxis": 3, "brakeAxis": 4, "invertSteering": false, "invertPedals": false },
+  { "name": "Logitech G PRO (Xbox)", "vendorId": "046d", "productId": "c272", "rotation": 1080, "steeringAxis": 0, "throttleAxis": 3, "brakeAxis": 4, "invertSteering": false, "invertPedals": false },
+  { "name": "Logitech RS50", "vendorId": "046d", "productId": "c276", "rotation": 1080, "steeringAxis": 0, "throttleAxis": 3, "brakeAxis": 4, "invertSteering": false, "invertPedals": false },
+  { "name": "Thrustmaster T150", "vendorId": "044f", "productId": "b677", "rotation": 1080, "steeringAxis": 0, "throttleAxis": 5, "brakeAxis": 1, "invertSteering": false, "invertPedals": true },
+  { "name": "Thrustmaster TMX", "vendorId": "044f", "productId": "b67f", "rotation": 900, "steeringAxis": 0, "throttleAxis": 5, "brakeAxis": 1, "invertSteering": false, "invertPedals": true },
+  { "name": "Thrustmaster T248", "vendorId": "044f", "productId": "b696", "rotation": 900, "steeringAxis": 0, "throttleAxis": 5, "brakeAxis": 1, "invertSteering": false, "invertPedals": true },
   { "name": "Thrustmaster T300RS", "vendorId": "044f", "productId": "b66e", "rotation": 1080, "steeringAxis": 0, "throttleAxis": 5, "brakeAxis": 1, "invertSteering": false, "invertPedals": true }
 ]
