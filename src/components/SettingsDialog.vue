@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, useTemplateRef, watch } from 'vue'
-import { useWheel, type Role, type Slot } from '../composables/useWheel.ts'
+import { MIN_ROTATION, useWheel, type Role, type Slot } from '../composables/useWheel.ts'
 
 const emit = defineEmits<{ close: [] }>()
 
-const { inputs, bindings, connectedDevices, selectedDevices, selectDevice, rotationOf, setRotation, reassigning, reassign } = useWheel()
+const { inputs, bindings, connectedDevices, selectedDevices, selectDevice, suggestedRotation, confirmRotation, reassigning, reassign } = useWheel()
 
 type Control = { role: Role; name: string; instruction: string }
 const SLOTS: { slot: Slot; name: string; controls: Control[] }[] = [
@@ -50,12 +50,11 @@ const dialog = useTemplateRef<HTMLDialogElement>('dialog')
 onMounted(() => dialog.value!.showModal())
 
 const steeringKey = computed(() => selectedDevices.value.steering?.key)
-const rotation = ref('')
-watch(steeringKey, (key) => { rotation.value = key ? String(rotationOf(key)) : '' }, { immediate: true })
+const rotation = ref<number | ''>('')
+watch(steeringKey, () => { rotation.value = suggestedRotation.value }, { immediate: true })
 
 function saveRotation() {
-  const degrees = Number.parseInt(rotation.value, 10)
-  if (Number.isFinite(degrees)) setRotation(steeringKey.value!, degrees)
+  if (steeringKey.value) confirmRotation(steeringKey.value, Number(rotation.value))
 }
 </script>
 
@@ -109,26 +108,30 @@ function saveRotation() {
             </li>
           </ul>
 
-          <label v-if="slot === 'steering'" class="flex items-center justify-between gap-4">
+          <label v-if="slot === 'steering' && steeringKey" class="flex items-center justify-between gap-4">
             <span class="flex flex-col">
               <span>Rotation</span>
-              <span class="text-sm text-soft">Match your wheel software.</span>
+              <span class="text-sm" :class="Number(rotation) < MIN_ROTATION ? 'text-accent' : 'text-soft'">{{ MIN_ROTATION }}° or more</span>
             </span>
             <span class="flex items-center gap-2">
               <input
                 v-model="rotation"
-                type="text"
-                inputmode="numeric"
-                class="min-h-12 w-28 rounded-[10px] border border-line bg-bg px-4 text-right font-mono text-lg focus-visible:outline-2 focus-visible:outline-accent"
-                @input="saveRotation"
+                form="devices"
+                type="number"
+                step="any"
+                required
+                :min="MIN_ROTATION"
+                @invalid.prevent="($event.target as HTMLInputElement).focus()"
+                class="min-h-12 w-28 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none rounded-[10px] border border-line bg-bg px-4 text-right font-mono text-lg focus-visible:outline-2 focus-visible:outline-accent"
               />
               <span class="w-3 font-mono text-lg text-muted">°</span>
             </span>
           </label>
+          <p v-if="slot === 'steering' && steeringKey" class="rounded-[10px] bg-accent/10 px-4 py-3 text-sm text-accent">Must match the rotation in your wheel software.</p>
         </div>
       </section>
 
-      <form method="dialog">
+      <form id="devices" method="dialog" @submit="saveRotation">
         <button class="w-full min-h-12 cursor-pointer rounded-[10px] bg-accent px-6 font-medium text-[#1A0E05] hover:bg-[#FF8F3D]">
           Done
         </button>

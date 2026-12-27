@@ -35,7 +35,6 @@ test('complete lock-to-lock drill', async ({ page }) => {
   await popup.getByText('Auto-generate user information').click()
   await popup.getByText('Sign in with Google.com').click()
   await page.getByText('Sign in to start').waitFor({ state: 'hidden' })
-  await page.getByRole('button', { name: 'Device settings' }).press('Enter')
   await page.getByRole('heading', { name: 'Devices' }).waitFor()
   await screenshot('3-devices')
   await page.getByRole('button', { name: 'Done' }).click()

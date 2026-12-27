@@ -1,21 +1,19 @@
 <script lang="ts">
 import { computed } from 'vue'
 import { COUNTDOWN_MS, type Attempt, type DrillSpec } from '../../composables/useDrill.ts'
-import { degreesOf, percentOf, type Wheel } from '../../composables/useWheel.ts'
+import { BAR_REACH_DEGREES, degreesOf, percentOf, type Wheel } from '../../composables/useWheel.ts'
 import { POINTS } from '../../composables/useRuns.ts'
 
 const TRACKING_MS = 20_000
 const TRACKING_TOLERANCE_DEGREES = 10
 const TRACKING_POINTS_PER_SECOND = 100
 
-const trackingTargetAt = (ms: number, wheel: Wheel) => {
+const trackingTargetAt = (ms: number) => {
   const s = ms / 1000
-  const degrees = 150 * Math.sin((2 * Math.PI * s) / 9) + 70 * Math.sin((2 * Math.PI * s) / 4.3) + 27 * Math.sin((2 * Math.PI * s) / 2.1)
-  const reach = wheel.rotation / 2 - 2 * TRACKING_TOLERANCE_DEGREES
-  return Math.max(-reach, Math.min(reach, degrees))
+  return 150 * Math.sin((2 * Math.PI * s) / 9) + 70 * Math.sin((2 * Math.PI * s) / 4.3) + 27 * Math.sin((2 * Math.PI * s) / 2.1)
 }
 
-const isOnTrack = (wheel: Wheel, ms: number) => Math.abs(degreesOf(wheel) - trackingTargetAt(ms, wheel)) <= TRACKING_TOLERANCE_DEGREES
+const isOnTrack = (wheel: Wheel, ms: number) => Math.abs(degreesOf(wheel) - trackingTargetAt(ms)) <= TRACKING_TOLERANCE_DEGREES
 
 export const tracking: DrillSpec = {
   id: 'tracking',
@@ -48,8 +46,8 @@ const props = defineProps<{ attempt: Attempt; wheel: Wheel; ms: number }>()
 
 const LOOK_AHEAD_MS = 2000
 const LOOK_AHEAD_STEPS = 40
-const bandWidthPercent = computed(() => (TRACKING_TOLERANCE_DEGREES * 200) / props.wheel.rotation)
-const bandPercentAt = (ms: number) => percentOf(props.wheel, trackingTargetAt(ms, props.wheel))
+const BAND_WIDTH_PERCENT = (TRACKING_TOLERANCE_DEGREES * 100) / BAR_REACH_DEGREES
+const bandPercentAt = (ms: number) => percentOf(trackingTargetAt(ms))
 
 const running = computed(() => props.attempt.phase === 'running')
 const trackMs = computed(() => (running.value ? Math.min(props.ms, TRACKING_MS) : 0))
@@ -75,8 +73,8 @@ const roadPath = computed(() => {
     <path :d="roadPath" fill="none" stroke="var(--color-line)" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linecap="round" />
   </svg>
   <div class="relative h-14 overflow-hidden rounded-xl border border-line bg-panel">
-    <div class="absolute inset-y-0 -translate-x-1/2" :class="bandClass()" :style="{ left: `${bandPercentAt(trackMs)}%`, width: `${bandWidthPercent}%` }"></div>
-    <div class="absolute inset-0" :style="{ transform: `translateX(${percentOf(wheel, degreesOf(wheel))}%)` }">
+    <div class="absolute inset-y-0 -translate-x-1/2" :class="bandClass()" :style="{ left: `${bandPercentAt(trackMs)}%`, width: `${BAND_WIDTH_PERCENT}%` }"></div>
+    <div class="absolute inset-0" :style="{ transform: `translateX(${percentOf(degreesOf(wheel))}%)` }">
       <div class="absolute inset-y-2 left-0 w-1 -translate-x-1/2 rounded-sm bg-ink"></div>
     </div>
   </div>

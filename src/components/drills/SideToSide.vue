@@ -2,7 +2,7 @@
 import { computed, watch } from 'vue'
 import { COUNTDOWN_MS, totalTime, type Attempt, type DrillSpec } from '../../composables/useDrill.ts'
 import { ZONE_DEGREES, holdSteps, isCentered, settleAt, stepOf, stepsLeft } from '../../composables/holdZones.ts'
-import { degreesOf, percentOf, type Wheel } from '../../composables/useWheel.ts'
+import { BAR_REACH_DEGREES, degreesOf, percentOf, type Wheel } from '../../composables/useWheel.ts'
 import { useFfb } from '../../composables/useFfb.ts'
 import { TIME } from '../../composables/useRuns.ts'
 
@@ -39,7 +39,7 @@ const { vibrate } = useFfb()
 
 const ZONE_DONE_BUZZ_MS = 40
 const ZONES = [-SIDE_DEGREES, 0, SIDE_DEGREES]
-const zoneWidthPercent = computed(() => (ZONE_DEGREES * 200) / props.wheel.rotation)
+const ZONE_WIDTH_PERCENT = (ZONE_DEGREES * 100) / BAR_REACH_DEGREES
 
 const target = computed(() => (props.attempt.phase === 'running' ? stepOf(props.attempt).degrees : 0))
 const settleFraction = computed(() =>
@@ -67,11 +67,11 @@ function zoneClass(zone: number) {
       :key="zone"
       class="absolute inset-y-0 -translate-x-1/2"
       :class="zoneClass(zone)"
-      :style="{ left: `${percentOf(wheel, zone)}%`, width: `${zoneWidthPercent}%` }"
+      :style="{ left: `${percentOf(zone)}%`, width: `${ZONE_WIDTH_PERCENT}%` }"
     >
       <div v-if="attempt.phase === 'running' && zone === target" class="absolute inset-x-0 bottom-0 bg-accent" :style="{ height: `${settleFraction * 100}%` }"></div>
     </div>
-    <div class="absolute inset-0" :style="{ transform: `translateX(${percentOf(wheel, degreesOf(wheel))}%)` }">
+    <div class="absolute inset-0" :style="{ transform: `translateX(${percentOf(degreesOf(wheel))}%)` }">
       <div class="absolute inset-y-2 left-0 w-1 -translate-x-1/2 rounded-sm bg-ink"></div>
     </div>
   </div>
@@ -81,7 +81,7 @@ function zoneClass(zone: number) {
       :key="zone"
       class="absolute -translate-x-1/2 whitespace-nowrap"
       :class="{ 'text-ink': attempt.phase === 'running' && zone === target }"
-      :style="{ left: `${percentOf(wheel, zone)}%` }"
+      :style="{ left: `${percentOf(zone)}%` }"
     >{{ zone === 0 ? 'Center' : `${SIDE_DEGREES}° ${zone > 0 ? 'right' : 'left'}` }}</span>
   </div>
 </template>

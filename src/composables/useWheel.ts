@@ -76,7 +76,17 @@ function bindingOf(role: Role): AxisBinding | null {
 }
 
 const bindings = computed(() => ({ steering: bindingOf('steering'), throttle: bindingOf('throttle'), brake: bindingOf('brake') }))
-const isConfigured = computed(() => Object.values(bindings.value).every((binding) => binding !== null))
+
+export const MIN_ROTATION = 900
+const confirmedRotations = stored<Record<string, number>>('confirmedRotations', {})
+const confirmedRotation = computed(() => confirmedRotations.value[selectedDevices.value.steering?.key ?? ''] ?? null)
+const suggestedRotation = computed(() => confirmedRotation.value ?? presetFor(selectedDevices.value.steering?.key ?? '')?.rotation ?? MIN_ROTATION)
+
+function confirmRotation(key: string, degrees: number) {
+  confirmedRotations.value = { ...confirmedRotations.value, [key]: degrees }
+}
+
+const isConfigured = computed(() => confirmedRotation.value !== null && Object.values(bindings.value).every((binding) => binding !== null))
 
 function selectionOf(slot: Slot): Selection {
   const device = selectedDevices.value[slot]
@@ -133,17 +143,9 @@ function reassignMovedAxis(pads: Gamepad[], role: Role) {
   reassign(null)
 }
 
-const DEFAULT_ROTATION = 900
-const ROTATION_LIMITS = { min: 90, max: 3600 }
-const rotations = stored<Record<string, number>>('rotations', {})
-const rotationOf = (key: string) => rotations.value[key] ?? presetFor(key)?.rotation ?? DEFAULT_ROTATION
-
-function setRotation(key: string, degrees: number) {
-  rotations.value = { ...rotations.value, [key]: Math.round(Math.max(ROTATION_LIMITS.min, Math.min(ROTATION_LIMITS.max, degrees))) }
-}
-
 export const degreesOf = (wheel: Wheel) => (wheel.steering * wheel.rotation) / 2
-export const percentOf = (wheel: Wheel, degrees: number) => 50 + Math.max(-1, Math.min(1, (2 * degrees) / wheel.rotation)) * 50
+export const BAR_REACH_DEGREES = MIN_ROTATION / 2
+export const percentOf = (degrees: number) => 50 + Math.max(-1, Math.min(1, degrees / BAR_REACH_DEGREES)) * 50
 
 type Inputs = Record<Role, number | null>
 const inputs = shallowRef<Inputs>({ steering: null, throttle: null, brake: null })
@@ -152,9 +154,10 @@ const settingsOpen = ref(false)
 
 const wheel = computed<Wheel | null>(() => {
   const device = selectedDevices.value.steering
+  const rotation = confirmedRotation.value
   const { steering, throttle, brake } = inputs.value
-  if (!device || steering === null || throttle === null || brake === null) return null
-  return { ...device, steering: steering * 2 - 1, throttle, brake, rotation: rotationOf(device.key) }
+  if (!device || rotation === null || steering === null || throttle === null || brake === null) return null
+  return { ...device, steering: steering * 2 - 1, throttle, brake, rotation }
 })
 
 function readPadsEveryFrame() {
@@ -168,5 +171,5 @@ function readPadsEveryFrame() {
 requestAnimationFrame(readPadsEveryFrame)
 
 export function useWheel() {
-  return { wheel, inputs, bindings, isConfigured, connectedDevices, selectedDevices, selectDevice, frameTime, settingsOpen, rotationOf, setRotation, reassigning, reassign }
+  return { wheel, inputs, bindings, isConfigured, connectedDevices, selectedDevices, selectDevice, frameTime, settingsOpen, suggestedRotation, confirmRotation, reassigning, reassign }
 }

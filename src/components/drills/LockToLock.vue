@@ -1,7 +1,7 @@
 <script lang="ts">
 import { computed } from 'vue'
 import { COUNTDOWN_MS, split, totalTime, type Attempt, type DrillSpec } from '../../composables/useDrill.ts'
-import { degreesOf, percentOf, type Wheel } from '../../composables/useWheel.ts'
+import type { Wheel } from '../../composables/useWheel.ts'
 import { TIME } from '../../composables/useRuns.ts'
 
 const LOCK_THRESHOLD = 0.97
@@ -51,7 +51,7 @@ const LOCK_ZONE_WIDTH_PERCENT = (1 - LOCK_THRESHOLD) * 50
 
 const targetLock = computed(() => targetLockOf(props.attempt))
 const currentLock = computed(() => lockSideOf(props.wheel.steering))
-const markerPercent = computed(() => percentOf(props.wheel, degreesOf(props.wheel)))
+const markerPercent = computed(() => 50 + props.wheel.steering * 50)
 const progressFillPercent = computed(() => (targetLock.value === 1 ? markerPercent.value : 100 - markerPercent.value))
 
 const shouldPulseLock = (side: LockSide) => props.attempt.phase === 'ready' && currentLock.value !== side

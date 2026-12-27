@@ -8,7 +8,7 @@ const { wheel, isConfigured, connectedDevices, selectedDevices, settingsOpen } =
 
 const wheelStatus = computed(() => {
   if (!isConfigured.value && !connectedDevices.value.length) return { label: 'No device yet', dot: 'bg-[#5A6068]' }
-  if (!isConfigured.value) return { label: 'Choose your devices', dot: 'bg-accent' }
+  if (!isConfigured.value) return { label: 'Set up your devices', dot: 'bg-accent' }
   if (wheel.value) return { label: wheel.value.name, dot: 'bg-ok' }
   const { steering, pedals } = selectedDevices.value
   const missing = [steering!, pedals!].find(({ key }) => !connectedDevices.value.some((device) => device.key === key))
